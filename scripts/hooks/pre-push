@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Runs the full checks before a push.
+set -eu
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh"

@@ -63,6 +63,13 @@ This repo does not use product feature specs like the comparison project. This m
 - Supporting docs:
   - `docs/configuration.md`
 
+### Development Workflow
+- Source:
+  - `scripts/check.sh`, `scripts/hooks/*`
+  - `.claude/settings.json`, `.claude/agents/*`, `.claude/skills/tdd/SKILL.md`
+- Supporting docs:
+  - `docs/development.md`
+
 ### Engine Integration
 - Plan and progress tracker:
   - `docs/engine-integration-plan.md`

@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Blocks the commit if formatting, types, lint, dependency rules or unit tests fail.
+set -eu
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh" --fast

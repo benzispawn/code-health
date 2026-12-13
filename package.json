@@ -30,6 +30,8 @@
     "pretest:integration": "npm run build",
     "test:integration": "vitest run tests/integration",
     "prepare": "npm run build",
+    "check": "scripts/check.sh",
+    "check:fast": "scripts/check.sh --fast",
     "depcruise": "depcruise src --config .dependency-cruiser.js",
     "depcruise:graph": "depcruise src --config .dependency-cruiser.js --output-type dot | dot -T svg > dependency-graph.svg"
   },
