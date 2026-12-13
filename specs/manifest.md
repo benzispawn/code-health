@@ -74,6 +74,9 @@ This repo does not use product feature specs like the comparison project. This m
 ### Engine Integration
 - Plan and progress tracker:
   - `docs/engine-integration-plan.md`
+- Project brief (verbatim) and formula status:
+  - `docs/engine-project-spec.md`
+  - `docs/math-register.md`
 - Load when work touches report contracts, language adapters, the metric registry, graph inputs, or base/head diffing.
 
 ## Loading Rule
