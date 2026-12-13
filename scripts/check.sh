@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Runs the project checks; this is the single source of truth for hooks and CI-style runs.
-#   scripts/check.sh --fast   formatting, typecheck, lint, dependency rules, unit tests
-#   scripts/check.sh          everything above, plus build, the full test suite and a pack dry run
+#   scripts/check.sh --fast   formatting, typecheck, lint, dependency rules, version rules, unit tests
+#   scripts/check.sh          everything above, plus build, integration tests, a pack dry run and the release-script tests
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -26,6 +26,9 @@ step lint
 step "dependency rules"
 "$bin/depcruise" src --config .dependency-cruiser.js >/dev/null || fail "dependency-cruiser reported violations (npm run depcruise)"
 
+step version
+scripts/check-version.sh || status=1
+
 step "unit tests"
 "$bin/vitest" run tests/unit || fail "unit tests failed"
 
@@ -38,6 +41,9 @@ if [ "$fast" = false ]; then
 
   step "npm pack"
   npm pack --dry-run >/dev/null 2>&1 || fail "npm pack --dry-run failed"
+
+  step "release scripts"
+  scripts/tests/release_test.sh >/dev/null || fail "release script tests failed; run scripts/tests/release_test.sh"
 fi
 
 [ "$status" -eq 0 ] && step "all checks passed"

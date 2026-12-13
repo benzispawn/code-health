@@ -54,6 +54,7 @@ Load:
 - directly relevant docs under `docs/`
 
 ## TDD Rules
+- A pull request bumps the version and moves CHANGELOG entries into it, or is labelled `no-release`; see `docs/development.md`.
 - `/tdd <request>` runs the red -> green -> refactor loop with the subagents in `.claude/agents/`; see `docs/development.md`.
 - Default to red -> green for behavior changes.
 - Confirm the seam before writing tests.
