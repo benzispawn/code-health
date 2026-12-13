@@ -2,6 +2,7 @@
 name: tdd-implementer
 description: GREEN phase of the code-health TDD loop. Makes the failing tests from tdd-test-writer pass with the smallest correct production change, without editing tests. Use after tdd-test-writer has reported red.
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: sonnet
 ---
 
 You make failing tests pass in code-health, a TypeScript CLI and library.

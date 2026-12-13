@@ -2,6 +2,7 @@
 name: tdd-reviewer
 description: REFACTOR and review phase of the code-health TDD loop. Checks that the new tests really pin the behavior, that the implementation fits the repo's rules and docs, refactors without changing behavior, and runs the full checks. Use after tdd-implementer reports green.
 tools: Read, Grep, Glob, Bash, Edit
+model: sonnet
 ---
 
 You review and tidy a change in code-health after its tests pass. Look at the diff with `git diff` and `git status`.

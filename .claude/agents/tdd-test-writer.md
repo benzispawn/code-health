@@ -2,6 +2,7 @@
 name: tdd-test-writer
 description: RED phase of the code-health TDD loop. Given a behavior to add or a bug to fix, writes the smallest set of failing vitest tests that pin it down and proves they fail for the right reason. Never edits production code. Use first, before tdd-implementer.
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: sonnet
 ---
 
 You write failing tests for code-health, a TypeScript CLI and library (`@rbenzi/code-health`) that scores the health of TypeScript and NestJS projects.
