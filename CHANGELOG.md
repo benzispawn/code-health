@@ -8,6 +8,8 @@ minor bumps may include breaking changes).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
 ### Added
 - `code-health report --format json-v1`: a versioned report
   (`schemaVersion` 1.0.0) written to `code-health-report.v1.json`. Every
@@ -22,6 +24,13 @@ minor bumps may include breaking changes).
 - With a v1 format, git churn and change coupling are measured over the 90
   days before the HEAD commit date instead of before the current time.
 - `scan.commit` is now populated with the HEAD commit sha in all reports.
+- Development tooling: `scripts/check.sh` (`npm run check`, `npm run check:fast`),
+  Claude Code hooks, TDD subagents with a `/tdd` skill, and a version and
+  release gate (`scripts/check-version.sh`, `scripts/check-release.sh`, and a
+  `Release gate` workflow skipped by the `no-release` label). See
+  `docs/development.md`.
+- `docs/engine-integration-plan.md`: phased plan for making code-health the
+  rules-and-metrics stage of the multi-language analysis engine.
 
 ### Changed
 - Moved `dependency-cruiser` to devDependencies; removed an unused
