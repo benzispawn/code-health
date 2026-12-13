@@ -20,6 +20,9 @@ minor bumps may include breaking changes).
   and dependency depth through the registry, in dependency order, and
   validates the architecture once. Report values and CLI behaviour are
   unchanged.
+- Internal: TypeScript sources are now read through a language adapter into a
+  language-neutral file model (`FileModel`), and file analysis is computed
+  from that model. Report values and CLI behaviour are unchanged.
 
 ### Fixed
 - `json-v1` no longer reports numbers derived from incomplete input. For a

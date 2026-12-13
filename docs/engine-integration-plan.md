@@ -12,7 +12,7 @@ Status tracker and design for turning code-health into the rules-and-metrics sta
 | 0     | Housekeeping                        | Done                | 0.2.x   | None                                                |
 | 1     | Versioned, reproducible output      | Done (see deferred) | 0.3.0   | New `json-v1` and `sarif` formats; `json` unchanged |
 | 2     | Metric registry                     | In progress         | 0.3.x   | None                                                |
-| 3     | Language-neutral model and adapters | Not started         | 0.4.0   | Metric values change                                |
+| 3     | Language-neutral model and adapters | In progress         | 0.4.0   | Metric values change                                |
 | 4     | Graph and inventory inputs          | Not started         | 0.4.x   | New optional flag                                   |
 | 5     | Base-vs-head and incremental runs   | Not started         | 0.5.0   | New command                                         |
 
@@ -135,20 +135,37 @@ Acceptance: adding a metric touches only its module and tests; report values ide
 
 Deferred:
 
-- Per-file source metrics are still computed by the ts-morph scanner, not by the registry (Phase 3 file model).
+- Per-file source metrics are still computed by the file analysis (`src/core/analysis/`), not by the registry.
 - A metric that needs a new value or input also changes `FileMetrics` or `MetricCollectContext`, so "adding a metric touches only its module and tests" holds only for metrics built from existing fields and inputs.
 
 Note: value-affecting metric work (keyword counts, MI volume stand-in) stays in Phase 3; the catalog documents these limitations honestly.
 
 ### Phase 3: Language-Neutral Model And Adapters
 
-- [ ] define `FileModel` and `LanguageAdapter`
-- [ ] TypeScript adapter wrapping ts-morph
+Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes them and ships as 0.4.0.
+
+- 3a: `FileModel`, `LanguageAdapter` and the TypeScript adapter
+- 3b: NestJS framework extension
+- 3c: complexity, Halstead and MI computed from the model
+- 3d: Tree-sitter adapters (adds dependencies)
+- 3e: file discovery and churn by adapter extensions
+- 3f: no numbers from partial input
+
+- [x] define `FileModel` and `LanguageAdapter`
+- [x] TypeScript adapter wrapping ts-morph
 - [ ] NestJS framework extension (decorators, controllers, endpoints)
 - [ ] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
 - [ ] Tree-sitter adapters: Python, Go, Rust, Java (in that order)
 - [ ] file discovery and churn driven by registered adapter extensions
 - [ ] summary values, findings and legacy `json` numbers no longer computed from broken or domain-limited input, including healthy files that relate to a broken file (deferred from Phase 1; legacy `json` changes need their own decision)
+
+Deferred from 3a:
+
+- JSON Schema for the file model is not published; the contract is TypeScript types only (`src/contracts/file-model.ts`).
+- The model has no `contentHash`, `language` or file-level `annotations` yet, and the adapter declares no `capabilities`. Functions carry source text for the text-based complexity metrics until 3c.
+- `load` and `parse` are synchronous and differ from the `parse(file)` draft below. `web-tree-sitter` loads grammars asynchronously, so this has to be settled before 3d.
+- The model assumes methods sit inside their class and each import resolves to one file, which does not fit Go or Rust (settle in 3d).
+- Unused-export analysis still reads the ts-morph `Project` directly, and NestJS decorator counting lives in the file analysis until 3b.
 
 Tests: per-language fixtures with hand-counted values; property tests (cyclomatic >= 1, adding a branch never lowers it); optional-chaining regression fixture.
 
@@ -171,7 +188,7 @@ Acceptance: a PR touching 5 files in a 1,000-file fixture re-parses only those f
 
 ## Contracts (Drafts)
 
-Settled in Phase 1 (report, finding, measured value) and Phase 3 (adapter, file model). Published as JSON Schema from `src/contracts/`.
+Settled in Phase 1 (report, finding, measured value) and Phase 3 (adapter, file model). Published as JSON Schema from `src/contracts/` (not yet for the adapter and file model; `src/contracts/file-model.ts` is authoritative for those).
 
 ```ts
 type Measured<T> =

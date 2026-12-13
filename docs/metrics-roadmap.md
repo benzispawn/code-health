@@ -26,7 +26,8 @@ The current implementation already covers:
 Core extension seams:
 
 - data model: `src/shared/types/project-health.ts`
-- file scanning: `src/core/scanner/ts-morph-file-scanner.ts`
+- file parsing: `src/core/adapters/typescript/`
+- file analysis: `src/core/analysis/analyze-file-model.ts`
 - project aggregation: `src/core/scanner/project-scanner.ts`
 - scoring: `src/core/scoring/health-score-calculator.ts`
 - hotspot ranking: `src/core/git/hotspot-calculator.ts`

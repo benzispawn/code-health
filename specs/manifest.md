@@ -36,6 +36,24 @@ This repo does not use product feature specs like the comparison project. This m
 - Supporting docs:
   - `docs/architecture-rules.md`
 
+### Language Adapters
+- Source:
+  - `src/contracts/file-model.ts`
+  - `src/core/adapters/**`
+- Tests:
+  - `tests/unit/typescript-adapter.spec.ts`
+  - `tests/unit/ts-morph-scanner.spec.ts`
+- Supporting docs:
+  - `docs/engine-integration-plan.md` (Phase 3)
+
+### File Model Analysis
+- Source:
+  - `src/core/analysis/**`
+- Tests:
+  - `tests/unit/analyze-file-model.spec.ts`
+- Supporting docs:
+  - `docs/metrics.md`
+
 ### Spec Compliance
 - Source:
   - `src/core/spec/**`

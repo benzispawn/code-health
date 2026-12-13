@@ -71,6 +71,7 @@ The scripts are tested by `scripts/tests/release_test.sh`, which `npm run check`
 | `config-below-core-and-cli` | `src/config` depends only on `src/shared` |
 | `core-not-to-cli` | analysis code never imports the command line layer |
 | `scanner-is-top-of-core` | `src/core/scanner` orchestrates the other core modules; they never import it back |
+| `language-neutral-without-ts-morph` | `src/core/analysis`, `src/core/metrics` and `src/contracts` never import `ts-morph` or a language adapter |
 | `only-entrypoint-imports-index` | nothing inside `src` imports `src/index.ts` |
 
 A new top-level folder under `src` needs a decision about its layer and a rule here.
