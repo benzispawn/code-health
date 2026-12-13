@@ -118,10 +118,10 @@ describe('MetricDefinition validation at register time', () => {
     expect(() => register(makeDefinition({ range }))).not.toThrow();
   });
 
-  it('accepts onMissing always-measured', () => {
-    expect(() =>
-      register(invalid({ onMissing: 'always-measured' })),
-    ).not.toThrow();
+  it('rejects onMissing always-measured: no metric can be always measured', () => {
+    expect(() => register(invalid({ onMissing: 'always-measured' }))).toThrow(
+      /unsupported onMissing "always-measured"/,
+    );
   });
 
   it('names the offending metric id in the error', () => {

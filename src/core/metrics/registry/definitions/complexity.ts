@@ -56,13 +56,13 @@ export function complexityDefinitions(): MetricDefinition[] {
       description: 'Composite 0-100 score where higher is easier to maintain.',
       classification: 'published-metric',
       reference: {
-        author: 'Oman and Hagemeister',
-        title: "Metrics for assessing a software system's maintainability",
-        year: 1992,
+        author: 'Coleman, Ash, Lowther and Oman',
+        title: 'Using metrics to evaluate software system maintainability',
+        year: 1994,
       },
       range: { min: 0, max: 100 },
       limitations:
-        'Uses a volume stand-in, non-blank lines * log2(functions + 1), instead of Halstead volume, with natural-log terms rescaled to 0-100; the complexity input is the text-based file cyclomatic count.',
+        'The index originates with Oman and Hagemeister, 1992. Uses a volume stand-in, non-blank lines * log2(functions + 1), instead of Halstead volume, with natural-log terms rescaled to 0-100; the complexity input is the text-based file cyclomatic count.',
     }),
   ];
 }

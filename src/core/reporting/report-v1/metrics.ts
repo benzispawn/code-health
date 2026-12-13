@@ -13,7 +13,10 @@ import type { ProjectHealthReport } from '../../../shared/types/project-health';
 export const LEGACY_FORMULA_VERSION = LEGACY_VERSION;
 
 export function buildMetrics(report: ProjectHealthReport): MetricResult[] {
-  const env = { gitAvailable: report.scan.commit !== undefined };
+  const env = {
+    gitAvailable: report.scan.commit !== undefined,
+    domainScoped: report.scan.domain !== undefined,
+  };
   const definitions = defaultMetricRegistry().all();
   return [...report.files]
     .sort((left, right) => left.path.localeCompare(right.path))
@@ -49,9 +52,12 @@ export function buildCompleteness(
     (file) => file.metrics.lineCoverage !== undefined,
   );
 
+  const parsed = report.files.filter((file) => !file.parseError);
+
   return {
     imports: ratio(resolved.length, relativeImports.length),
     coverage: ratio(withCoverage.length, report.files.length),
+    parsing: ratio(parsed.length, report.files.length),
   };
 }
 

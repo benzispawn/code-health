@@ -15,7 +15,15 @@ minor bumps may include breaking changes).
 
 ### Changed
 - Internal: report-v1 file metrics now come from a validated metric registry.
-  Report output is unchanged.
+  The refactor itself does not change report output.
+
+### Fixed
+- `json-v1` no longer reports numbers derived from incomplete input. For a
+  file with syntax errors, source-derived metrics are `unknown`
+  (`parse-error`), and `completeness.parsing` gives the share of files that
+  parsed. With `--domain`, fan-in, fan-out, dependency depth and duplication
+  percent are `unknown` (`input-missing`). Legacy `json` output only gains
+  `parseError: true` on broken files and `scan.domain` on domain runs.
 
 ## [0.3.0] - 2026-12-12
 

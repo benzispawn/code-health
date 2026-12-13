@@ -10,7 +10,7 @@ const CLASSIFICATIONS = [
   'tool-convention',
 ];
 const UNCITED = ['heuristic', 'tool-convention'];
-const ON_MISSING = ['unknown', 'not-applicable', 'always-measured'];
+const ON_MISSING = ['unknown', 'not-applicable'];
 
 const isText = (value: unknown): boolean =>
   typeof value === 'string' && value.trim().length > 0;

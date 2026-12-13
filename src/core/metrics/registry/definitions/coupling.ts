@@ -10,31 +10,35 @@ export function couplingDefinitions(): MetricDefinition[] {
   return [
     plainMetric('fanIn', {
       id: 'coupling.fan-in',
+      independentOfSource: true,
+      needsWholeProject: true,
       name: 'Fan-in',
       description:
         'Number of import statements elsewhere that resolve to this file.',
       classification: 'tool-convention',
       range: { min: 0 },
       limitations:
-        'Counts imports that resolve to a scanned file; unresolved and package imports are ignored, and one file importing this file twice counts twice.',
+        'Counts imports that resolve to a scanned file (files left out by exclude patterns are not seen); unresolved and package imports are ignored, and one file importing this file twice counts twice. Unknown for --domain runs.',
     }),
     plainMetric('fanOut', {
       id: 'coupling.fan-out',
+      needsWholeProject: true,
       name: 'Fan-out',
       description: 'Number of imports and require calls in this file.',
       classification: 'tool-convention',
       range: { min: 0 },
       limitations:
-        'Counts every import and require entry, including package and unresolved imports, not distinct files.',
+        'Counts package and unresolved imports; a named import counts once for each scanned file that declares its names, so files left out by exclude patterns can lower the count. Unknown for --domain runs.',
     }),
     plainMetric('dependencyDepth', {
       id: 'coupling.dependency-depth',
+      needsWholeProject: true,
       name: 'Dependency depth',
       description: 'Longest import chain starting at this file.',
       classification: 'heuristic',
       range: { min: 0 },
       limitations:
-        'Computed over the resolved import graph of scanned files; a back edge in a cycle contributes 0, so depth inside cycles is order dependent.',
+        'Computed over the resolved import graph of scanned files (files left out by exclude patterns are not seen); a back edge in a cycle contributes 0, so depth inside cycles is order dependent. Unknown for --domain runs.',
     }),
     fileMetric(
       {
@@ -64,7 +68,7 @@ export function couplingDefinitions(): MetricDefinition[] {
         description: 'Number of commits touching the file in the git window.',
         classification: 'tool-convention',
         range: { min: 0 },
-        onMissing: 'unknown',
+        independentOfSource: true,
         limitations:
           'Counts .ts file touches over the last 90 days of git history (fixed window); unknown when git is unavailable, 0 when git works but the file has no commits in the window.',
       },

@@ -37,3 +37,11 @@ export function getRequiredSourceFile(
   }
   return sourceFile;
 }
+
+/** Syntax errors only; type and resolution errors do not count. */
+export function hasSyntaxError(
+  project: Project,
+  sourceFile: SourceFile,
+): boolean {
+  return project.getProgram().getSyntacticDiagnostics(sourceFile).length > 0;
+}

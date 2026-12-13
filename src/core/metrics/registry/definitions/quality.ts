@@ -1,6 +1,6 @@
 import { measuredOrUnknown } from '../../../../contracts/measured';
 import type { MetricDefinition } from '../types';
-import { fileMetric, plainMetric } from './define';
+import { fileMetric, plainMetric, type InputNeeds } from './define';
 
 type OptionalKey = 'lineCoverage' | 'branchCoverage' | 'crapScore';
 
@@ -10,10 +10,11 @@ function coverageMetric(
     MetricDefinition,
     'id' | 'name' | 'description' | 'classification' | 'limitations'
   > &
-    Partial<Pick<MetricDefinition, 'reference' | 'range'>>,
+    Partial<Pick<MetricDefinition, 'reference' | 'range'>> &
+    Pick<InputNeeds, 'independentOfSource'>,
 ): MetricDefinition {
   return fileMetric(
-    { range: { min: 0, max: 100 }, ...descriptor, onMissing: 'unknown' },
+    { range: { min: 0, max: 100 }, ...descriptor },
     ({ file }) => measuredOrUnknown(file.metrics[key]),
   );
 }
@@ -22,6 +23,7 @@ export function qualityDefinitions(): MetricDefinition[] {
   return [
     coverageMetric('lineCoverage', {
       id: 'coverage.line',
+      independentOfSource: true,
       name: 'Line coverage',
       description: 'Percentage of lines executed by tests.',
       classification: 'tool-convention',
@@ -30,6 +32,7 @@ export function qualityDefinitions(): MetricDefinition[] {
     }),
     coverageMetric('branchCoverage', {
       id: 'coverage.branch',
+      independentOfSource: true,
       name: 'Branch coverage',
       description: 'Percentage of branches executed by tests.',
       classification: 'tool-convention',

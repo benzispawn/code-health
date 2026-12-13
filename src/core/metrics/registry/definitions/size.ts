@@ -32,13 +32,14 @@ export function sizeDefinitions(): MetricDefinition[] {
     }),
     plainMetric('duplicationPercent', {
       id: 'duplication.percent',
+      needsWholeProject: true,
       name: 'Duplication percent',
       description:
         'Percentage of meaningful lines that also appear in another file.',
       classification: 'heuristic',
       range: { min: 0, max: 100 },
       limitations:
-        'Compares whitespace-normalized lines of at least 20 characters (imports, comments and lone braces ignored) across files, rounded to a whole percent; repetition inside one file is not counted and renamed clones are missed.',
+        'Compares whitespace-normalized lines of at least 20 characters (imports, comments and lone braces ignored) across scanned files (files left out by exclude patterns are not seen), rounded to a whole percent; repetition inside one file is not counted and renamed clones are missed. Unknown for --domain runs.',
     }),
   ];
 }

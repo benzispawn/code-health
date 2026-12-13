@@ -11,7 +11,7 @@ export type MetricClassification =
 
 export type MetricScope = 'file';
 
-export type MetricOnMissing = 'unknown' | 'not-applicable' | 'always-measured';
+export type MetricOnMissing = 'unknown' | 'not-applicable';
 
 export interface MetricReference {
   author: string;
@@ -26,7 +26,7 @@ export interface MetricRange {
 
 export interface MetricComputeInput {
   file: FileAnalysis;
-  env: { gitAvailable: boolean };
+  env: { gitAvailable: boolean; domainScoped: boolean };
 }
 
 export interface MetricDefinition {

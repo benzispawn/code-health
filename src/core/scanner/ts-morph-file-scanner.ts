@@ -29,7 +29,7 @@ import { estimateNPathComplexity } from '../metrics/complexity/npath.metric';
 import { calculateLcomHs } from '../metrics/design/lcom-hs.metric';
 import { calculateMaintainabilityIndex } from '../metrics/maintainability/maintainability-index.metric';
 import { calculateFanOut } from '../metrics/coupling/fan-out.metric';
-import { getRequiredSourceFile } from './ts-morph-project';
+import { getRequiredSourceFile, hasSyntaxError } from './ts-morph-project';
 
 type FunctionLikeNode =
   | FunctionDeclaration
@@ -122,6 +122,7 @@ export function scanFileWithTsMorph(
         lcomHsValues.length === 0 ? undefined : average(lcomHsValues),
     },
     score: 100,
+    ...(hasSyntaxError(project, sourceFile) && { parseError: true }),
   };
 }
 

@@ -13,7 +13,7 @@ References have not been checked against the original publications.
 | 5.1 | Cyclomatic (McCabe 1976) | Approx | 1 + keyword, `&&`, `\|\|`, `?` matches in text, summed per file | `core/metrics/complexity/cyclomatic.metric.ts` |
 | 5.2 | Cognitive (Campbell) | Approx | line-based nesting count; not the published rules | `core/metrics/complexity/cognitive.metric.ts` |
 | 5.3 | NPath (Nejmeh 1988) | Approx | `2^min(decisions, 10)`, capped at 1000 | `core/metrics/complexity/npath.metric.ts` |
-| 5.6 | Maintainability Index | Approx | `(171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100/171`, `V` is a stand-in, not Halstead | `core/metrics/maintainability/maintainability-index.metric.ts` |
+| 5.6 | Maintainability Index | Approx | `(171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100/171`, `V` is a stand-in, not Halstead; coefficients cited to Coleman et al. 1994 (index originates with Oman and Hagemeister 1992) | `core/metrics/maintainability/maintainability-index.metric.ts` |
 | 5.7 | LOC, logical LOC, comment lines | Own | physical lines, AST statement count, comment lines without trailing comments | `core/scanner/ts-morph-file-scanner.ts` |
 | 5.7 | Duplication density | Own | repeated normalized lines across files | `core/metrics/maintainability/duplication.metric.ts` |
 | 6.1 | LCOM | Own | LCOM-HS (Henderson-Sellers 1996), not LCOM1: `(m - sum/f)/(m - 1)` | `core/metrics/design/lcom-hs.metric.ts` |

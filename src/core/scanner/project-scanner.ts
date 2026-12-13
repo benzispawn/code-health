@@ -165,6 +165,7 @@ export function scanProject(options: ScanProjectOptions): ProjectHealthReport {
       commit: headCommit?.sha,
       generatedAt: new Date().toISOString(),
       scannedFileCount: scoredFiles.length,
+      ...(options.domain && { domain: options.domain }),
     },
     project: {
       name: options.config.project.name,

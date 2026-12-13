@@ -68,7 +68,10 @@ function compute(
 ) {
   const definition = defaultMetricRegistry().get(id);
   if (!definition) throw new Error(`metric ${id} is not registered`);
-  return definition.compute({ file: fileWith(metrics), env: { gitAvailable } });
+  return definition.compute({
+    file: fileWith(metrics),
+    env: { gitAvailable, domainScoped: false },
+  });
 }
 
 describe('defaultMetricRegistry', () => {
@@ -103,7 +106,7 @@ describe('defaultMetricRegistry', () => {
     ['complexity.cyclomatic', 'McCabe', 1976],
     ['complexity.cognitive', 'Campbell', 2018],
     ['complexity.npath', 'Nejmeh', 1988],
-    ['maintainability.index', 'Oman', 1992],
+    ['maintainability.index', 'Coleman', 1994],
     ['cohesion.lcom-hs.average', 'Henderson-Sellers', 1996],
   ])('cites %s as %s (%i)', (id, author, year) => {
     const definition = defaultMetricRegistry().get(id);
@@ -144,6 +147,37 @@ describe('defaultMetricRegistry', () => {
     expect(
       defaultMetricRegistry().get('complexity.npath')?.limitations,
     ).toMatch(/capped at 10/i);
+  });
+
+  it('cites the Coleman 1994 title and credits Oman and Hagemeister 1992 for the index', () => {
+    const definition = defaultMetricRegistry().get('maintainability.index');
+    expect(definition?.reference?.title).toBe(
+      'Using metrics to evaluate software system maintainability',
+    );
+    expect(definition?.limitations).toMatch(/Oman and Hagemeister.*1992/);
+  });
+
+  it.each([
+    'coupling.fan-in',
+    'coupling.dependency-depth',
+    'duplication.percent',
+  ])('says %s only counts scanned files, after exclude patterns', (id) => {
+    const limitations = defaultMetricRegistry().get(id)?.limitations;
+    expect(limitations).toMatch(/scanned/i);
+    expect(limitations).toMatch(/exclude/i);
+  });
+
+  it('declares lcom not-applicable and every other metric unknown when missing', () => {
+    expect(
+      defaultMetricRegistry()
+        .all()
+        .map((d) => [d.id, d.onMissing]),
+    ).toEqual(
+      EXPECTED_IDS.map((id) => [
+        id,
+        id === 'cohesion.lcom-hs.average' ? 'not-applicable' : 'unknown',
+      ]),
+    );
   });
 
   it('states the Halstead volume stand-in for maintainability.index', () => {

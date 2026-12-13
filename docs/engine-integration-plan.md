@@ -11,7 +11,7 @@ Status tracker and design for turning code-health into the rules-and-metrics sta
 | ----- | ----------------------------------- | ------------------- | ------- | --------------------------------------------------- |
 | 0     | Housekeeping                        | Done                | 0.2.x   | None                                                |
 | 1     | Versioned, reproducible output      | Done (see deferred) | 0.3.0   | New `json-v1` and `sarif` formats; `json` unchanged |
-| 2     | Metric registry                     | Not started         | 0.3.x   | None                                                |
+| 2     | Metric registry                     | In progress         | 0.3.x   | None                                                |
 | 3     | Language-neutral model and adapters | Not started         | 0.4.0   | Metric values change                                |
 | 4     | Graph and inventory inputs          | Not started         | 0.4.x   | New optional flag                                   |
 | 5     | Base-vs-head and incremental runs   | Not started         | 0.5.0   | New command                                         |
@@ -112,7 +112,8 @@ Deferred:
 
 - Line ranges in findings: the scanner does not record import or export lines. Findings carry a path only until Phase 3.
 - Validation against the official SARIF 2.1.0 JSON Schema: tests check structure and required fields only, because the schema is not vendored.
-- `fanIn`, `dependencyDepth` and `duplicationPercent` are always measured, so they cannot yet be `unknown` for languages without that support (Phase 3).
+- `fanIn`, `dependencyDepth` and `duplicationPercent` cannot yet be `unknown` for languages without that support (Phase 3).
+- Parse errors and `--domain` make report-v1 file metrics `unknown`, but summary values, findings and the legacy `json` numbers are still computed from the partial input. So are the fan-in, fan-out, duplication and dependency depth of healthy files that relate to a broken file.
 - Legacy `json` still embeds the config, absolute root and wall-clock timestamps.
 - JSON Schema is not yet emitted as a standalone file under `docs/`.
 - Working-tree changes are not captured: reproducibility holds for a clean tree at `subject.commit`.
@@ -219,7 +220,7 @@ interface MetricDefinition {
   reference?: { author: string; title: string; year: number; url?: string };
   requires: string[];
   range: { min?: number; max?: number };
-  onMissing: 'unknown' | 'not-applicable' | 'always-measured'; // always-measured: the metric never reports missing data
+  onMissing: 'unknown' | 'not-applicable';
   compute(input: MetricInput): Measured<number>;
 }
 
