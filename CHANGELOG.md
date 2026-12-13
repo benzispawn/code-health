@@ -8,6 +8,15 @@ minor bumps may include breaking changes).
 
 ## [Unreleased]
 
+### Added
+- `docs/metrics.md` now has a generated metric catalog (classification,
+  reference, formula version, range, missing-data behavior and limitations
+  per metric). Regenerate with `npm run docs:metrics` after `npm run build`.
+
+### Changed
+- Internal: report-v1 file metrics now come from a validated metric registry.
+  Report output is unchanged.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

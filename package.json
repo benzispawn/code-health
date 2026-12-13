@@ -33,6 +33,7 @@
     "check": "scripts/check.sh",
     "check:fast": "scripts/check.sh --fast",
     "mutate": "scripts/mutate.sh",
+    "docs:metrics": "node scripts/generate-metric-docs.mjs",
     "depcruise": "depcruise src --config .dependency-cruiser.js",
     "depcruise:graph": "depcruise src --config .dependency-cruiser.js --output-type dot | dot -T svg > dependency-graph.svg"
   },
