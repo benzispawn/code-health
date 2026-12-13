@@ -1,0 +1,228 @@
+# Engine Integration Plan
+
+Status tracker and design for turning code-health into the rules-and-metrics stage of the multi-language analysis engine (with repo-graph and kestrel-vec).
+
+- Shared design doc: https://claude.ai/artifact/2c6fH4cbP6s4UHcjvf4z3Z
+- This file is the source of truth for progress. Update the tracker in the same change that completes a step.
+
+## Progress
+
+| Phase | Title | Status | Version | CLI impact |
+| --- | --- | --- | --- | --- |
+| 0 | Housekeeping | Done | 0.2.x | None |
+| 1 | Versioned, reproducible output | Not started | 0.3.0 | JSON report shape changes |
+| 2 | Metric registry | Not started | 0.3.x | None |
+| 3 | Language-neutral model and adapters | Not started | 0.4.0 | Metric values change |
+| 4 | Graph and inventory inputs | Not started | 0.4.x | New optional flag |
+| 5 | Base-vs-head and incremental runs | Not started | 0.5.0 | New command |
+
+Status values: Not started, In progress, Done.
+
+## Context And Goals
+
+code-health owns, inside the engine:
+
+- metric computation over a language-neutral model of each file
+- rule evaluation that turns metrics and graph facts into findings
+- scoring, review priority and the versioned report contract
+
+Goals:
+
+1. Deterministic output: same inputs and engine version give byte-identical reports.
+2. Language support through adapters: TypeScript, Python, Go, Rust, Java.
+3. A versioned, schema-checked report and SARIF output.
+4. Every metric carries its definition, formula version and missing-data behavior.
+5. Base-vs-head comparison for pull requests.
+
+Non-goals here: AWS service layer, GitHub App, mutation testing, SBOM/CBOM, kestrel-vec integration.
+
+## Baseline (v0.2.0)
+
+Measured on `feature/version2-metrics`: typecheck passes, 49/49 tests pass, lint clean, dependency-cruiser 1 warning (unused logger).
+
+Keep:
+
+- CLI over core over shared layering; small pure metric functions
+- metric promotion order from `docs/metrics-roadmap.md`
+- correct CRAP, LCOM-HS and instability formulas; weights validated to sum to 1
+- coverage and CRAP reported as absent when there is no data
+
+| Gap | Evidence | Phase |
+| --- | --- | --- |
+| TypeScript/NestJS wired into core | `ts-morph` passed through `scanProject`; `.ts` hardcoded in `file-scanner.ts` and `churn-reader.ts`; `controllerCount`/`endpointCount` in `FileMetrics` | 3 |
+| Complexity metrics are text regexes | cyclomatic returns 9 for `function f(a?: {b?: number}) { return a?.b ?? 0; } // if for while` (true value about 2); NPath is `2^decisions` capped at 1000; MI uses a volume stand-in, not Halstead volume | 3 |
+| Output not reproducible | two `new Date()` calls in `project-scanner.ts`; `scan.commit` never set; churn window relative to wall clock; absolute paths and full config in report | 1 |
+| Unknown reported as 0 | `churn ?? 0` without git; zero defaults for fan-in, dependency depth, duplication | 1 |
+| No consumable contract | no JSON Schema, no `schemaVersion`, no SARIF; findings lack rule id, line range, fingerprint | 1 |
+| Hardcoded pipeline | 215-line `scanProject`; `validateArchitecture` runs twice; no metric registry | 2 |
+| Graph owned locally | `DependencyEdge` is `{from, to}` with no provenance, commit or confidence | 4 |
+| No PR mode | no base-vs-head comparison, no per-file cache | 5 |
+| Dead code and packaging | `ast-scanner.ts` and `logger.ts` unused; package depends on itself; `dependency-cruiser` in runtime deps; `.lsp/.cache` committed | 0 |
+
+## Target Architecture
+
+```mermaid
+flowchart TD
+    Src["Source files at head commit"] --> Adapters
+    RG["repo-graph edges (optional)"] --> Graph
+    subgraph CH["code-health"]
+        Adapters["Language adapters<br/>ts-morph: TypeScript<br/>Tree-sitter: Python, Go, Rust, Java"] --> Model["File model<br/>functions, control flow, classes,<br/>fields, imports, annotations"]
+        Model --> Graph["Dependency graph<br/>repo-graph input or internal builder"]
+        Model --> Frameworks["Framework extensions<br/>NestJS first"]
+        Model --> Metrics["Metric registry<br/>versioned formulas + LCOV + git"]
+        Frameworks --> Metrics
+        Metrics --> Rules["Rules and scoring"]
+        Graph --> Rules
+        Rules --> Writers["Report writers<br/>JSON, SARIF, Markdown, HTML"]
+    end
+    Writers --> PR["PR check and annotations"]
+    Writers --> Svc["Other engine services"]
+```
+
+Only adapters and framework extensions know about a language or framework. Metrics, rules and writers read only the file model and the graph.
+
+## Phases
+
+Every phase follows red -> green: fixtures and tests land before implementation.
+
+### Phase 0: Housekeeping
+
+- [x] Delete `src/core/scanner/ast-scanner.ts` and `src/shared/logger/logger.ts`
+- [x] Remove self-dependency on `@rbenzi/code-health`
+- [x] Move `dependency-cruiser` to devDependencies
+- [x] Untrack and ignore `.lsp/`
+
+Acceptance: test suite green; dependency-cruiser 0 warnings; `npm pack --dry-run` changes only by the deletions.
+
+### Phase 1: Versioned, Reproducible Output
+
+- [ ] `src/contracts/` with report envelope, `Finding`, `Measured<T>`; JSON Schema generated from it
+- [ ] `subject.commit` from `git rev-parse HEAD`
+- [ ] churn and change coupling anchored to the commit date
+- [ ] repository-relative paths; `configHash` instead of embedded config
+- [ ] timestamps moved into `run`
+- [ ] `--format sarif` writer
+- [ ] `--format json-legacy` kept for one minor release
+
+Tests: determinism test (two scans, byte-identical outside `run`); schema validation of fixture reports; SARIF 2.1.0 validation; churn is `unknown` without git.
+
+Acceptance: identical reports for the same commit on different days; every finding has `ruleId`, location, fingerprint.
+
+### Phase 2: Metric Registry
+
+- [ ] `MetricDefinition` registry; one module per metric registers itself
+- [ ] `scanProject` runs registered metrics in dependency order
+- [ ] remove duplicate `validateArchitecture` call
+- [ ] generate `docs/metrics.md` tables from the registry
+
+Tests: unique ids, no dependency cycles, each metric has a reference or `heuristic` classification.
+
+Acceptance: adding a metric touches only its module and tests; report values identical to Phase 1.
+
+### Phase 3: Language-Neutral Model And Adapters
+
+- [ ] define `FileModel` and `LanguageAdapter`
+- [ ] TypeScript adapter wrapping ts-morph
+- [ ] NestJS framework extension (decorators, controllers, endpoints)
+- [ ] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
+- [ ] Tree-sitter adapters: Python, Go, Rust, Java (in that order)
+- [ ] file discovery and churn driven by registered adapter extensions
+
+Tests: per-language fixtures with hand-counted values; property tests (cyclomatic >= 1, adding a branch never lowers it); optional-chaining regression fixture.
+
+Acceptance: five languages pass their fixtures; unsupported metrics report `unknown`, never 0.
+
+### Phase 4: Graph And Inventory Inputs
+
+- [ ] `--graph <file>` accepting repo-graph edges (from, to, kind, provenance, commit, confidence)
+- [ ] `DependencyEdge` extended with the same fields
+- [ ] internal builder kept as offline fallback; `inputs.graphSource` recorded
+
+Tests: conformance test (internal builder and repo-graph export give the same edges); low-confidence edges reported but not counted as violations.
+
+### Phase 5: Base-vs-Head And Incremental Runs
+
+- [ ] `diff --base <sha> --head <sha>`: metric deltas, new/resolved findings, edge changes
+- [ ] per-file cache keyed by content hash, adapter version, formula version
+
+Acceptance: a PR touching 5 files in a 1,000-file fixture re-parses only those files and their dependents.
+
+## Contracts (Drafts)
+
+Settled in Phase 1 (report, finding, measured value) and Phase 3 (adapter, file model). Published as JSON Schema from `src/contracts/`.
+
+```ts
+type Measured<T> =
+  | { status: 'measured'; value: T }
+  | { status: 'unknown'; reason: 'input-missing' | 'unsupported-language' | 'parse-error' }
+  | { status: 'not-applicable' };
+
+interface CodeHealthReport {
+  schemaVersion: '1.0.0';
+  engine: { name: 'code-health'; version: string };
+  subject: { repo: string; commit: string; base?: string };
+  inputs: { configHash: string; adapters: AdapterInfo[]; graphSource: 'internal' | 'repo-graph' };
+  completeness: Record<string, number>; // 0..1 per fact type
+  metrics: MetricResult[];
+  findings: Finding[];
+  run?: { startedAt: string; durationMs: number }; // excluded from determinism checks
+}
+
+interface Finding {
+  ruleId: string;
+  ruleVersion: string;
+  level: 'note' | 'warning' | 'error';
+  location: { path: string; startLine: number; endLine: number };
+  fingerprint: string; // maps to SARIF partialFingerprints
+  message: string;
+  evidence: { metricId?: string; value?: unknown; threshold?: unknown; edges?: string[] };
+}
+
+interface MetricDefinition {
+  id: string;
+  formulaVersion: string;
+  scope: 'function' | 'class' | 'file' | 'package' | 'project';
+  classification: 'established' | 'published-metric' | 'estimator' | 'predictive' | 'tool-convention' | 'heuristic';
+  reference?: { author: string; title: string; year: number; url?: string };
+  requires: string[];
+  range: { min?: number; max?: number };
+  onMissing: 'unknown' | 'not-applicable';
+  compute(input: MetricInput): Measured<number>;
+}
+
+interface LanguageAdapter {
+  id: string;
+  version: string;
+  extensions: string[];
+  capabilities: Set<'functions' | 'cfg' | 'halstead' | 'imports' | 'classes' | 'fields'>;
+  parse(file: SourceInput): FileModel;
+}
+
+interface FileModel {
+  path: string;
+  contentHash: string;
+  language: string;
+  functions: FunctionModel[];
+  classes: ClassModel[];
+  imports: ImportModel[];
+  annotations: Annotation[]; // read only by framework extensions
+}
+```
+
+## Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Correct metrics change existing scores | minor version + changelog; keep old values under a `legacy` formula version for one release |
+| Tree-sitter grammars differ per language | map grammar nodes to a small neutral set of control constructs; hand-counted fixtures per language |
+| Tree-sitter lacks type-aware facts | report `completeness` per fact type; use SCIP indexes when available |
+| Local and repo-graph builders drift | conformance test in Phase 4 |
+| Native Tree-sitter bindings break installs | prefer `web-tree-sitter` unless benchmarks rule it out |
+
+## Open Decisions (before Phase 3)
+
+- [ ] Tree-sitter binding: `web-tree-sitter` or native packages
+- [ ] Keep ts-morph for TypeScript, or Tree-sitter with ts-morph for type-aware extras
+- [ ] Adapter transport for non-TypeScript adapters: in-process only, or JSON (later Protocol Buffers) over stdin/stdout
+- [ ] `schemaVersion` policy: what counts as breaking
+- [ ] Where the repo-graph edge format is defined
