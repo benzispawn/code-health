@@ -16,6 +16,7 @@ import {
   readGitChangeSets,
 } from '../git/change-coupling';
 import { readGitChurn } from '../git/churn-reader';
+import { readHeadCommit } from '../git/head-commit';
 import { calculateHotspots } from '../git/hotspot-calculator';
 import { applyFanIn } from '../metrics/coupling/fan-in.metric';
 import { calculatePackageStability } from '../metrics/coupling/package-stability.metric';
@@ -37,6 +38,11 @@ export interface ScanProjectOptions {
   config: CodeHealthConfig;
   domain?: string;
   includeGit?: boolean;
+  /**
+   * Measure git history windows from the HEAD commit date instead of the
+   * wall clock, so results do not change from one day to the next.
+   */
+  anchorToCommit?: boolean;
 }
 
 export function scanProject(options: ScanProjectOptions): ProjectHealthReport {
@@ -61,12 +67,17 @@ export function scanProject(options: ScanProjectOptions): ProjectHealthReport {
       filePath,
     ]),
   );
+  const headCommit =
+    options.includeGit === false ? undefined : readHeadCommit(options.cwd);
+  const anchor = options.anchorToCommit ? headCommit?.epochSeconds : undefined;
   const churn =
     options.includeGit === false
       ? new Map<string, number>()
-      : readGitChurn(options.cwd);
+      : readGitChurn(options.cwd, undefined, anchor);
   const changeSets =
-    options.includeGit === false ? [] : readGitChangeSets(options.cwd);
+    options.includeGit === false
+      ? []
+      : readGitChangeSets(options.cwd, undefined, anchor);
   const changeCoupling = analyzeChangeCoupling(changeSets);
   const coverage = readLcovCoverage(options.cwd);
   const duplication = calculateDuplicationMetrics(
@@ -151,6 +162,7 @@ export function scanProject(options: ScanProjectOptions): ProjectHealthReport {
   return {
     scan: {
       root: options.cwd,
+      commit: headCommit?.sha,
       generatedAt: new Date().toISOString(),
       scannedFileCount: scoredFiles.length,
     },

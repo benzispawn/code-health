@@ -126,7 +126,7 @@ Usage:
   code-health scan [--domain billing] [--duplication] [--config code-health.config.ts]
   code-health score
   code-health duplication [--show-code] [--limit 10] [--json]
-  code-health report [--format json|markdown|html]
+  code-health report [--format json|json-v1|sarif|markdown|html]
   code-health validate-architecture
   code-health hotspots
   code-health compare-spec
@@ -137,7 +137,7 @@ Commands:
   scan                  Scans source code and extracts metrics
   score                 Calculates the project health score
   duplication           Shows duplicated code blocks and locations
-  report                Generates JSON, Markdown, or HTML reports
+  report                Generates JSON, versioned JSON (json-v1), SARIF, Markdown, or HTML reports
   validate-architecture Checks layer and domain rules
   hotspots              Combines complexity and git churn
   compare-spec          Compares codebase against domain.spec.yaml

@@ -10,7 +10,7 @@ Status tracker and design for turning code-health into the rules-and-metrics sta
 | Phase | Title | Status | Version | CLI impact |
 | --- | --- | --- | --- | --- |
 | 0 | Housekeeping | Done | 0.2.x | None |
-| 1 | Versioned, reproducible output | Not started | 0.3.0 | JSON report shape changes |
+| 1 | Versioned, reproducible output | Done (see deferred) | 0.3.0 | New `json-v1` and `sarif` formats; `json` unchanged |
 | 2 | Metric registry | Not started | 0.3.x | None |
 | 3 | Language-neutral model and adapters | Not started | 0.4.0 | Metric values change |
 | 4 | Graph and inventory inputs | Not started | 0.4.x | New optional flag |
@@ -96,17 +96,30 @@ Acceptance: test suite green; dependency-cruiser 0 warnings; `npm pack --dry-run
 
 ### Phase 1: Versioned, Reproducible Output
 
-- [ ] `src/contracts/` with report envelope, `Finding`, `Measured<T>`; JSON Schema generated from it
-- [ ] `subject.commit` from `git rev-parse HEAD`
-- [ ] churn and change coupling anchored to the commit date
-- [ ] repository-relative paths; `configHash` instead of embedded config
-- [ ] timestamps moved into `run`
-- [ ] `--format sarif` writer
-- [ ] `--format json-legacy` kept for one minor release
+Decision: the versioned report ships behind `--format json-v1` in 0.3.0; `json` stays the default and is unchanged. Making `json-v1` the default is a later minor release.
 
-Tests: determinism test (two scans, byte-identical outside `run`); schema validation of fixture reports; SARIF 2.1.0 validation; churn is `unknown` without git.
+- [x] `src/contracts/` with report envelope, `Finding`, `Measured<T>`
+- [x] JSON Schema for the report (`REPORT_V1_JSON_SCHEMA`, hand-written, validated with ajv in tests)
+- [x] `subject.commit` from the HEAD commit (also populates `scan.commit` in legacy reports)
+- [x] churn and change coupling anchored to the commit date (only when a v1 format is requested)
+- [x] repository-relative paths; `configHash` instead of embedded config
+- [x] timestamps isolated in `run` (v1 only)
+- [x] `--format sarif` writer
+- [x] unknown vs zero for churn, coverage, CRAP; not-applicable for LCOM on small classes
+- [x] 0.3.0 changelog entry (`[Unreleased]`) and `docs/reports.md` section
 
-Acceptance: identical reports for the same commit on different days; every finding has `ruleId`, location, fingerprint.
+Deferred:
+
+- Line ranges in findings: the scanner does not record import or export lines. Findings carry a path only until Phase 3.
+- Validation against the official SARIF 2.1.0 JSON Schema: tests check structure and required fields only, because the schema is not vendored.
+- `fanIn`, `dependencyDepth` and `duplicationPercent` are always measured, so they cannot yet be `unknown` for languages without that support (Phase 3).
+- Legacy `json` still embeds the config, absolute root and wall-clock timestamps.
+- JSON Schema is not yet emitted as a standalone file under `docs/`.
+- Working-tree changes are not captured: reproducibility holds for a clean tree at `subject.commit`.
+
+Tests added: `tests/unit/report-v1.spec.ts`, `tests/unit/git-anchor.spec.ts`, `tests/integration/cli-report-v1.spec.ts` (19 tests; suite is 68).
+
+Acceptance (met): identical reports for the same commit on different days (checked on this repo, two runs differ only in `run.generatedAt`); every finding has `ruleId`, path and fingerprint.
 
 ### Phase 2: Metric Registry
 

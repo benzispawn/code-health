@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { sinceArgument } from './head-commit';
 
 export interface CoupledFile {
   file: string;
@@ -27,13 +28,17 @@ export interface ChangeCouplingOptions {
 
 const COMMIT_SEPARATOR = '__CODE_HEALTH_COMMIT__';
 
-export function readGitChangeSets(cwd: string, days = 90): string[][] {
+export function readGitChangeSets(
+  cwd: string,
+  days = 90,
+  anchorEpochSeconds?: number,
+): string[][] {
   try {
     const output = execFileSync(
       'git',
       [
         'log',
-        `--since=${days} days ago`,
+        sinceArgument(days, anchorEpochSeconds),
         '--name-only',
         `--pretty=format:${COMMIT_SEPARATOR}`,
       ],
