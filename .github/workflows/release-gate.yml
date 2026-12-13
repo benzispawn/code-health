@@ -1,0 +1,29 @@
+name: Release gate
+
+# Every pull request declares a release (a version bump and a CHANGELOG section),
+# unless it carries the `no-release` label. This only checks; the Release to npm
+# workflow still does the publishing and tagging.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  release-gate:
+    name: Version bump or no-release label
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-release') }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the release
+        run: scripts/check-release.sh "origin/${{ github.base_ref }}"

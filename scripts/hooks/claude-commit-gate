@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+# Claude Code PreToolUse hook for Bash: runs the fast checks before a `git commit` and blocks
+# the commit (exit 2) when they fail. Every other command passes through untouched.
+#
+# The logic lives here rather than in .claude/settings.json so changing it never depends on
+# Claude Code reloading its settings.
+set -u
+
+payload=$(cat)
+if command -v jq >/dev/null 2>&1; then
+  command=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty' 2>/dev/null) || command=$payload
+else
+  command=$payload # raw JSON; the pattern below still finds the command text
+fi
+
+# "git commit" as a command: at the start, or after a separator or whitespace, and followed by
+# whitespace, a quote or the end (so `git commit-tree` passes).
+printf '%s\n' "$command" | grep -qE '(^|[;&|[:space:](])git[[:space:]]+commit([[:space:]"]|$)' || exit 0
+
+root=${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}
+"$root/scripts/check.sh" --fast >&2 || exit 2

@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Runs the full checks, and rejects pushing a vX.Y.Z tag without a matching CHANGELOG section.
+# Git passes "<local ref> <local sha> <remote ref> <remote sha>" lines on stdin.
+set -eu
+root=$(git rev-parse --show-toplevel)
+while read -r local_ref _local_sha _remote_ref _remote_sha; do
+  case "$local_ref" in
+    refs/tags/v*) "$root/scripts/check-version.sh" "${local_ref#refs/tags/}" ;;
+  esac
+done
+exec "$root/scripts/check.sh"

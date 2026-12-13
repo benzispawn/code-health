@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+# Claude Code PostToolUse hook for Edit|Write: run prettier on the edited file when it is a
+# TypeScript file under src/, tests/ or bin/. Never blocks; scripts/check.sh reports leftovers.
+set -u
+
+payload=$(cat)
+if command -v jq >/dev/null 2>&1; then
+  file=$(printf '%s' "$payload" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
+else
+  file=$(printf '%s' "$payload" | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+fi
+
+root=${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}
+case "$file" in
+  "$root"/src/*.ts | "$root"/tests/*.ts | "$root"/bin/*.ts)
+    [ -f "$file" ] && [ -x "$root/node_modules/.bin/prettier" ] && "$root/node_modules/.bin/prettier" --write "$file" >/dev/null 2>&1
+    ;;
+esac
+exit 0

@@ -6,6 +6,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/) (pre-1.0, so
 minor bumps may include breaking changes).
 
+## [Unreleased]
+
+## [0.3.0] - 2026-12-12
+
+### Added
+- `code-health report --format json-v1`: a versioned report
+  (`schemaVersion` 1.0.0) written to `code-health-report.v1.json`. Every
+  metric value is `measured`, `unknown` or `not-applicable`, so missing
+  inputs (no git history, no coverage) are no longer reported as 0. Paths
+  are repository-relative, the config is replaced by a `configHash`, and
+  wall-clock time is isolated in a `run` block. Output is key-sorted and
+  byte-identical for the same commit and config.
+- `code-health report --format sarif`: SARIF 2.1.0 output with stable rule
+  ids (`CH-ARCH-001`, ...) and `partialFingerprints`.
+- JSON Schema for the v1 report, exported as `REPORT_V1_JSON_SCHEMA`.
+- With a v1 format, git churn and change coupling are measured over the 90
+  days before the HEAD commit date instead of before the current time.
+- `scan.commit` is now populated with the HEAD commit sha in all reports.
+- Development tooling: `scripts/check.sh` (`npm run check`, `npm run check:fast`),
+  Claude Code hooks, TDD subagents with a `/tdd` skill, and a version and
+  release gate (`scripts/check-version.sh`, `scripts/check-release.sh`, and a
+  `Release gate` workflow skipped by the `no-release` label). See
+  `docs/development.md`.
+- `docs/engine-integration-plan.md`: phased plan for making code-health the
+  rules-and-metrics stage of the multi-language analysis engine.
+
+### Changed
+- Moved `dependency-cruiser` to devDependencies; removed an unused
+  self-dependency and two unused source files.
+
 ## [0.2.0] - 2026-09-26
 
 ### Added

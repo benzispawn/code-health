@@ -1,10 +1,20 @@
 import { execFileSync } from 'node:child_process';
+import { sinceArgument } from './head-commit';
 
-export function readGitChurn(cwd: string, days = 90): Map<string, number> {
+export function readGitChurn(
+  cwd: string,
+  days = 90,
+  anchorEpochSeconds?: number,
+): Map<string, number> {
   try {
     const output = execFileSync(
       'git',
-      ['log', `--since=${days} days ago`, '--name-only', '--pretty=format:'],
+      [
+        'log',
+        sinceArgument(days, anchorEpochSeconds),
+        '--name-only',
+        '--pretty=format:',
+      ],
       { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     );
     const churn = new Map<string, number>();

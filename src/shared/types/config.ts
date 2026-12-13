@@ -4,7 +4,7 @@ export type ArchitectureStyle =
   | 'clean-architecture'
   | 'hexagonal'
   | 'modular-monolith';
-export type ReportFormat = 'json' | 'markdown' | 'html';
+export type ReportFormat = 'json' | 'json-v1' | 'sarif' | 'markdown' | 'html';
 
 export interface CodeHealthConfig {
   project: {

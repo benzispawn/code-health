@@ -115,6 +115,29 @@ Main sections:
 | `hotspots`        | Refactor priority ranking                                               |
 | `recommendations` | Suggested next actions                                                  |
 
+## Versioned JSON And SARIF
+
+`code-health report --format json-v1` writes `code-health-report.v1.json`, the
+stable contract for other tools. The existing `json` format is unchanged.
+
+- `schemaVersion` follows semantic versioning; the schema is exported as
+  `REPORT_V1_JSON_SCHEMA`.
+- Metric results are `{status: "measured", value}`,
+  `{status: "unknown", reason}` or `{status: "not-applicable"}`. Missing
+  coverage or git history is `unknown`, never 0.
+- Everything except the `run` block is identical for the same commit, config
+  and engine version, assuming a clean working tree. Git history is measured
+  over the 90 days before the HEAD commit date.
+- `metrics[].formulaVersion` is `legacy-1` until the metrics are rewritten on
+  the language-neutral model.
+- Findings carry `ruleId`, `fingerprint` and a path. Line ranges appear only
+  when the analyzer recorded them; none do yet.
+
+`--format sarif` writes `code-health.sarif` (SARIF 2.1.0) from the same
+findings. `fingerprint` is emitted as `partialFingerprints["codeHealth/v1"]`.
+
+Plan and status: `docs/engine-integration-plan.md`.
+
 ## Markdown Report
 
 Generate Markdown:
