@@ -2,7 +2,7 @@ import type {
   DependencyGraph,
   PackageStabilityAnalysis,
 } from '../../../shared/types/project-health';
-import { matchesPattern } from '../../scanner/file-scanner';
+import { matchesPattern } from '../../../shared/fs/glob';
 
 export function calculatePackageStability(
   graph: DependencyGraph,

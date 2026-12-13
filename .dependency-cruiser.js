@@ -1,5 +1,42 @@
 module.exports = {
   forbidden: [
+    /* Layering (see docs/development.md): shared and contracts are leaves, config sits on
+       them, core and cli sit on top, and scanner orchestrates the rest of core. */
+    {
+      name: 'leaf-layers-import-nothing-above',
+      severity: 'error',
+      comment: 'src/shared and src/contracts must not import config, core, cli or the entrypoint.',
+      from: { path: '^src/(shared|contracts)/' },
+      to: { path: '^src/(config|core|cli|index)' }
+    },
+    {
+      name: 'config-below-core-and-cli',
+      severity: 'error',
+      comment: 'src/config may depend on src/shared only.',
+      from: { path: '^src/config/' },
+      to: { path: '^src/(core|cli|contracts|index)' }
+    },
+    {
+      name: 'core-not-to-cli',
+      severity: 'error',
+      comment: 'Analysis code must not depend on the command line layer.',
+      from: { path: '^src/core/' },
+      to: { path: '^src/(cli|index)' }
+    },
+    {
+      name: 'scanner-is-top-of-core',
+      severity: 'error',
+      comment: 'src/core/scanner orchestrates the other core modules; they must not import it back (package cycle).',
+      from: { path: '^src/core/(?!scanner/)' },
+      to: { path: '^src/core/scanner/' }
+    },
+    {
+      name: 'only-entrypoint-imports-index',
+      severity: 'error',
+      comment: 'src/index.ts is the public entrypoint; nothing inside src imports it.',
+      from: { path: '^src/(?!index\\.ts$)' },
+      to: { path: '^src/index\\.ts$' }
+    },
     {
       name: 'no-circular',
       severity: 'warn',

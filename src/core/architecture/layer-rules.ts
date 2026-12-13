@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { CodeHealthConfig } from '../../shared/types/config';
-import { matchesPattern } from '../scanner/file-scanner';
+import { matchesPattern } from '../../shared/fs/glob';
 
 export function detectLayer(
   filePath: string,

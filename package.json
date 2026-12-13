@@ -32,10 +32,13 @@
     "prepare": "npm run build",
     "check": "scripts/check.sh",
     "check:fast": "scripts/check.sh --fast",
+    "mutate": "scripts/mutate.sh",
     "depcruise": "depcruise src --config .dependency-cruiser.js",
     "depcruise:graph": "depcruise src --config .dependency-cruiser.js --output-type dot | dot -T svg > dependency-graph.svg"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^25.9.2",
     "@typescript-eslint/eslint-plugin": "^8.60.1",
     "@typescript-eslint/parser": "^8.60.1",

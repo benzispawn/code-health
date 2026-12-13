@@ -65,7 +65,8 @@ This repo does not use product feature specs like the comparison project. This m
 
 ### Development Workflow
 - Source:
-  - `scripts/check.sh`, `scripts/hooks/*`
+  - `scripts/check.sh`, `scripts/mutate.sh`, `scripts/hooks/*`
+  - `.dependency-cruiser.js`, `stryker.config.json`
   - `.claude/settings.json`, `.claude/agents/*`, `.claude/skills/tdd/SKILL.md`
 - Supporting docs:
   - `docs/development.md`

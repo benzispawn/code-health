@@ -61,6 +61,26 @@ scripts/check-release.sh origin/master
 
 The scripts are tested by `scripts/tests/release_test.sh`, which `npm run check` runs.
 
+## Layers
+
+`npm run depcruise` enforces the layering with error-level rules in `.dependency-cruiser.js`:
+
+| Rule | Meaning |
+| --- | --- |
+| `leaf-layers-import-nothing-above` | `src/shared` and `src/contracts` import nothing from config, core, cli or the entrypoint |
+| `config-below-core-and-cli` | `src/config` depends only on `src/shared` |
+| `core-not-to-cli` | analysis code never imports the command line layer |
+| `scanner-is-top-of-core` | `src/core/scanner` orchestrates the other core modules; they never import it back |
+| `only-entrypoint-imports-index` | nothing inside `src` imports `src/index.ts` |
+
+A new top-level folder under `src` needs a decision about its layer and a rule here.
+
+## Mutation Testing
+
+`npm run mutate` (`scripts/mutate.sh [base-ref]`) runs Stryker against the unit tests, mutating only the source files changed since `origin/master` (committed, staged, unstaged or untracked). It prints the mutants that survived or have no coverage, then a score table. `scripts/mutate.sh --list` shows which files would be mutated. `src/cli` and `src/index.ts` are skipped because only integration tests cover them.
+
+It is not part of `check`: a run takes minutes and uses every core. Survivors are triaged by the reviewer: add a test, or accept an equivalent or unimportant mutant with a reason. There is no score threshold yet. Configuration is in `stryker.config.json`; `disableTypeChecks` is off on purpose, because Stryker would otherwise prepend `// @ts-nocheck` to the fixture projects under `tests/fixtures` and break the fixture-based tests.
+
 ## TDD Agents
 
 `/tdd <feature or bug>` runs the red, green, refactor loop with three subagents defined in `.claude/agents/`:
@@ -73,4 +93,4 @@ The scripts are tested by `scripts/tests/release_test.sh`, which `npm run check`
 
 The skill coordinates and does not write code itself. It does not commit unless asked.
 
-No mutation-testing tool is installed. Adding one (for example Stryker) is a dependency decision for the maintainer.
+Test strength is checked with mutation testing (see below); the reviewer runs it once per change.
