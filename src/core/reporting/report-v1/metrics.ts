@@ -2,66 +2,34 @@ import {
   measured,
   measuredOrUnknown,
   notApplicable,
-  unknown,
   type Measured,
 } from '../../../contracts/measured';
 import type { MetricResult } from '../../../contracts/report-v1';
-import type {
-  FileAnalysis,
-  ProjectHealthReport,
-} from '../../../shared/types/project-health';
+import { LEGACY_FORMULA_VERSION as LEGACY_VERSION } from '../../metrics/registry/definitions/define';
+import { defaultMetricRegistry } from '../../metrics/registry/default-registry';
+import { evaluateMetric } from '../../metrics/registry/evaluate-metric';
+import type { ProjectHealthReport } from '../../../shared/types/project-health';
 
 /** Formula version of metrics as computed before the Phase 3 rewrite. */
-export const LEGACY_FORMULA_VERSION = 'legacy-1';
+export const LEGACY_FORMULA_VERSION = LEGACY_VERSION;
 
 export function buildMetrics(report: ProjectHealthReport): MetricResult[] {
-  const gitAvailable = report.scan.commit !== undefined;
+  const env = {
+    gitAvailable: report.scan.commit !== undefined,
+    domainScoped: report.scan.domain !== undefined,
+  };
+  const definitions = defaultMetricRegistry().all();
   return [...report.files]
     .sort((left, right) => left.path.localeCompare(right.path))
-    .flatMap((file) => fileMetrics(file, gitAvailable));
-}
-
-function fileMetrics(
-  file: FileAnalysis,
-  gitAvailable: boolean,
-): MetricResult[] {
-  const m = file.metrics;
-  const entries: Array<[string, Measured<number>]> = [
-    ['complexity.cyclomatic', measured(m.cyclomaticComplexity)],
-    ['complexity.cognitive', measured(m.cognitiveComplexity)],
-    ['complexity.npath', measured(m.npathComplexity)],
-    ['maintainability.index', measured(m.maintainabilityIndex)],
-    ['size.loc.physical', measured(m.physicalLoc)],
-    ['size.loc.logical', measured(m.logicalLoc)],
-    ['size.comment-lines', measured(m.commentLines)],
-    ['duplication.percent', measured(m.duplicationPercent)],
-    ['coupling.fan-in', measured(m.fanIn)],
-    ['coupling.fan-out', measured(m.fanOut)],
-    ['coupling.dependency-depth', measured(m.dependencyDepth)],
-    [
-      'cohesion.lcom-hs.average',
-      m.averageLcomHs === undefined
-        ? notApplicable()
-        : measured(m.averageLcomHs),
-    ],
-    [
-      'history.churn',
-      gitAvailable ? measured(m.churn ?? 0) : unknown('input-missing'),
-    ],
-    ['coverage.line', measuredOrUnknown(m.lineCoverage)],
-    ['coverage.branch', measuredOrUnknown(m.branchCoverage)],
-    ['testability.crap', measuredOrUnknown(m.crapScore)],
-    ['nestjs.controller-count', measured(m.controllerCount)],
-    ['nestjs.endpoint-count', measured(m.endpointCount)],
-  ];
-
-  return entries.map(([metricId, result]) => ({
-    metricId,
-    formulaVersion: LEGACY_FORMULA_VERSION,
-    scope: 'file',
-    path: file.path,
-    result,
-  }));
+    .flatMap((file) =>
+      definitions.map((definition) => ({
+        metricId: definition.id,
+        formulaVersion: definition.formulaVersion,
+        scope: definition.scope,
+        path: file.path,
+        result: evaluateMetric(definition, { file, env }),
+      })),
+    );
 }
 
 export function buildSummary(
@@ -85,9 +53,12 @@ export function buildCompleteness(
     (file) => file.metrics.lineCoverage !== undefined,
   );
 
+  const parsed = report.files.filter((file) => !file.parseError);
+
   return {
     imports: ratio(resolved.length, relativeImports.length),
     coverage: ratio(withCoverage.length, report.files.length),
+    parsing: ratio(parsed.length, report.files.length),
   };
 }
 

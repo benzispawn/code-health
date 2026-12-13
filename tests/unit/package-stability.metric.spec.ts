@@ -6,6 +6,20 @@ import {
 import type { DependencyGraph } from '../../src/shared/types/project-health';
 
 describe('packagePathForFile', () => {
+  it('keeps top-level and one-level files in their own directory', () => {
+    expect(packagePathForFile('main.ts')).toBe('.');
+    expect(packagePathForFile('src/main.ts')).toBe('src');
+    expect(packagePathForFile('src/a/b/c.ts')).toBe('src/a/b');
+  });
+
+  it('applies a group when any one of its patterns matches', () => {
+    expect(
+      packagePathForFile('src/domain/a.ts', {
+        core: ['src/domain/**', 'src/never/**'],
+      }),
+    ).toBe('core');
+  });
+
   it('groups files by their parent directory', () => {
     expect(packagePathForFile('src/billing/billing.controller.ts')).toBe(
       'src/billing',

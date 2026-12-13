@@ -7,14 +7,14 @@ Status tracker and design for turning code-health into the rules-and-metrics sta
 
 ## Progress
 
-| Phase | Title | Status | Version | CLI impact |
-| --- | --- | --- | --- | --- |
-| 0 | Housekeeping | Done | 0.2.x | None |
-| 1 | Versioned, reproducible output | Done (see deferred) | 0.3.0 | New `json-v1` and `sarif` formats; `json` unchanged |
-| 2 | Metric registry | Not started | 0.3.x | None |
-| 3 | Language-neutral model and adapters | Not started | 0.4.0 | Metric values change |
-| 4 | Graph and inventory inputs | Not started | 0.4.x | New optional flag |
-| 5 | Base-vs-head and incremental runs | Not started | 0.5.0 | New command |
+| Phase | Title                               | Status              | Version | CLI impact                                          |
+| ----- | ----------------------------------- | ------------------- | ------- | --------------------------------------------------- |
+| 0     | Housekeeping                        | Done                | 0.2.x   | None                                                |
+| 1     | Versioned, reproducible output      | Done (see deferred) | 0.3.0   | New `json-v1` and `sarif` formats; `json` unchanged |
+| 2     | Metric registry                     | In progress         | 0.3.x   | None                                                |
+| 3     | Language-neutral model and adapters | Not started         | 0.4.0   | Metric values change                                |
+| 4     | Graph and inventory inputs          | Not started         | 0.4.x   | New optional flag                                   |
+| 5     | Base-vs-head and incremental runs   | Not started         | 0.5.0   | New command                                         |
 
 Status values: Not started, In progress, Done.
 
@@ -47,17 +47,17 @@ Keep:
 - correct CRAP, LCOM-HS and instability formulas; weights validated to sum to 1
 - coverage and CRAP reported as absent when there is no data
 
-| Gap | Evidence | Phase |
-| --- | --- | --- |
-| TypeScript/NestJS wired into core | `ts-morph` passed through `scanProject`; `.ts` hardcoded in `file-scanner.ts` and `churn-reader.ts`; `controllerCount`/`endpointCount` in `FileMetrics` | 3 |
-| Complexity metrics are text regexes | cyclomatic returns 9 for `function f(a?: {b?: number}) { return a?.b ?? 0; } // if for while` (true value about 2); NPath is `2^decisions` capped at 1000; MI uses a volume stand-in, not Halstead volume | 3 |
-| Output not reproducible | two `new Date()` calls in `project-scanner.ts`; `scan.commit` never set; churn window relative to wall clock; absolute paths and full config in report | 1 |
-| Unknown reported as 0 | `churn ?? 0` without git; zero defaults for fan-in, dependency depth, duplication | 1 |
-| No consumable contract | no JSON Schema, no `schemaVersion`, no SARIF; findings lack rule id, line range, fingerprint | 1 |
-| Hardcoded pipeline | 215-line `scanProject`; `validateArchitecture` runs twice; no metric registry | 2 |
-| Graph owned locally | `DependencyEdge` is `{from, to}` with no provenance, commit or confidence | 4 |
-| No PR mode | no base-vs-head comparison, no per-file cache | 5 |
-| Dead code and packaging | `ast-scanner.ts` and `logger.ts` unused; package depends on itself; `dependency-cruiser` in runtime deps; `.lsp/.cache` committed | 0 |
+| Gap                                 | Evidence                                                                                                                                                                                                  | Phase |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| TypeScript/NestJS wired into core   | `ts-morph` passed through `scanProject`; `.ts` hardcoded in `file-scanner.ts` and `churn-reader.ts`; `controllerCount`/`endpointCount` in `FileMetrics`                                                   | 3     |
+| Complexity metrics are text regexes | cyclomatic returns 9 for `function f(a?: {b?: number}) { return a?.b ?? 0; } // if for while` (true value about 2); NPath is `2^decisions` capped at 1000; MI uses a volume stand-in, not Halstead volume | 3     |
+| Output not reproducible             | two `new Date()` calls in `project-scanner.ts`; `scan.commit` never set; churn window relative to wall clock; absolute paths and full config in report                                                    | 1     |
+| Unknown reported as 0               | `churn ?? 0` without git; zero defaults for fan-in, dependency depth, duplication                                                                                                                         | 1     |
+| No consumable contract              | no JSON Schema, no `schemaVersion`, no SARIF; findings lack rule id, line range, fingerprint                                                                                                              | 1     |
+| Hardcoded pipeline                  | 215-line `scanProject`; `validateArchitecture` runs twice; no metric registry                                                                                                                             | 2     |
+| Graph owned locally                 | `DependencyEdge` is `{from, to}` with no provenance, commit or confidence                                                                                                                                 | 4     |
+| No PR mode                          | no base-vs-head comparison, no per-file cache                                                                                                                                                             | 5     |
+| Dead code and packaging             | `ast-scanner.ts` and `logger.ts` unused; package depends on itself; `dependency-cruiser` in runtime deps; `.lsp/.cache` committed                                                                         | 0     |
 
 ## Target Architecture
 
@@ -112,7 +112,8 @@ Deferred:
 
 - Line ranges in findings: the scanner does not record import or export lines. Findings carry a path only until Phase 3.
 - Validation against the official SARIF 2.1.0 JSON Schema: tests check structure and required fields only, because the schema is not vendored.
-- `fanIn`, `dependencyDepth` and `duplicationPercent` are always measured, so they cannot yet be `unknown` for languages without that support (Phase 3).
+- `fanIn`, `dependencyDepth` and `duplicationPercent` cannot yet be `unknown` for languages without that support (Phase 3).
+- Parse errors and `--domain` make report-v1 file metrics `unknown`, but summary values, findings and the legacy `json` numbers are still computed from the partial input. So are the fan-in, fan-out, duplication and dependency depth of healthy files that relate to a broken file.
 - Legacy `json` still embeds the config, absolute root and wall-clock timestamps.
 - JSON Schema is not yet emitted as a standalone file under `docs/`.
 - Working-tree changes are not captured: reproducibility holds for a clean tree at `subject.commit`.
@@ -123,14 +124,21 @@ Acceptance (met): identical reports for the same commit on different days (check
 
 ### Phase 2: Metric Registry
 
-- [ ] `MetricDefinition` registry; one module per metric registers itself
-- [ ] `scanProject` runs registered metrics in dependency order
-- [ ] remove duplicate `validateArchitecture` call
-- [ ] generate `docs/metrics.md` tables from the registry
+- [x] `MetricDefinition` registry (2a): explicit default registry of the 18 file metrics, validated at register time
+- [x] `scanProject` runs registered metrics in dependency order (2b: post-scan metrics through the registry)
+- [x] remove duplicate `validateArchitecture` call (2b: call it once)
+- [x] generate `docs/metrics.md` catalog from the registry (`npm run docs:metrics`)
 
 Tests: unique ids, no dependency cycles, each metric has a reference or `heuristic` classification.
 
 Acceptance: adding a metric touches only its module and tests; report values identical to Phase 1.
+
+Deferred:
+
+- Per-file source metrics are still computed by the ts-morph scanner, not by the registry (Phase 3 file model).
+- A metric that needs a new value or input also changes `FileMetrics` or `MetricCollectContext`, so "adding a metric touches only its module and tests" holds only for metrics built from existing fields and inputs.
+
+Note: value-affecting metric work (keyword counts, MI volume stand-in) stays in Phase 3; the catalog documents these limitations honestly.
 
 ### Phase 3: Language-Neutral Model And Adapters
 
@@ -140,6 +148,7 @@ Acceptance: adding a metric touches only its module and tests; report values ide
 - [ ] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
 - [ ] Tree-sitter adapters: Python, Go, Rust, Java (in that order)
 - [ ] file discovery and churn driven by registered adapter extensions
+- [ ] summary values, findings and legacy `json` numbers no longer computed from broken or domain-limited input, including healthy files that relate to a broken file (deferred from Phase 1; legacy `json` changes need their own decision)
 
 Tests: per-language fixtures with hand-counted values; property tests (cyclomatic >= 1, adding a branch never lowers it); optional-chaining regression fixture.
 
@@ -167,14 +176,21 @@ Settled in Phase 1 (report, finding, measured value) and Phase 3 (adapter, file 
 ```ts
 type Measured<T> =
   | { status: 'measured'; value: T }
-  | { status: 'unknown'; reason: 'input-missing' | 'unsupported-language' | 'parse-error' }
+  | {
+      status: 'unknown';
+      reason: 'input-missing' | 'unsupported-language' | 'parse-error';
+    }
   | { status: 'not-applicable' };
 
 interface CodeHealthReport {
   schemaVersion: '1.0.0';
   engine: { name: 'code-health'; version: string };
   subject: { repo: string; commit: string; base?: string };
-  inputs: { configHash: string; adapters: AdapterInfo[]; graphSource: 'internal' | 'repo-graph' };
+  inputs: {
+    configHash: string;
+    adapters: AdapterInfo[];
+    graphSource: 'internal' | 'repo-graph';
+  };
   completeness: Record<string, number>; // 0..1 per fact type
   metrics: MetricResult[];
   findings: Finding[];
@@ -188,14 +204,25 @@ interface Finding {
   location: { path: string; startLine: number; endLine: number };
   fingerprint: string; // maps to SARIF partialFingerprints
   message: string;
-  evidence: { metricId?: string; value?: unknown; threshold?: unknown; edges?: string[] };
+  evidence: {
+    metricId?: string;
+    value?: unknown;
+    threshold?: unknown;
+    edges?: string[];
+  };
 }
 
 interface MetricDefinition {
   id: string;
   formulaVersion: string;
   scope: 'function' | 'class' | 'file' | 'package' | 'project';
-  classification: 'established' | 'published-metric' | 'estimator' | 'predictive' | 'tool-convention' | 'heuristic';
+  classification:
+    | 'established'
+    | 'published-metric'
+    | 'estimator'
+    | 'predictive'
+    | 'tool-convention'
+    | 'heuristic';
   reference?: { author: string; title: string; year: number; url?: string };
   requires: string[];
   range: { min?: number; max?: number };
@@ -207,7 +234,9 @@ interface LanguageAdapter {
   id: string;
   version: string;
   extensions: string[];
-  capabilities: Set<'functions' | 'cfg' | 'halstead' | 'imports' | 'classes' | 'fields'>;
+  capabilities: Set<
+    'functions' | 'cfg' | 'halstead' | 'imports' | 'classes' | 'fields'
+  >;
   parse(file: SourceInput): FileModel;
 }
 
@@ -224,13 +253,13 @@ interface FileModel {
 
 ## Risks
 
-| Risk | Mitigation |
-| --- | --- |
-| Correct metrics change existing scores | minor version + changelog; keep old values under a `legacy` formula version for one release |
-| Tree-sitter grammars differ per language | map grammar nodes to a small neutral set of control constructs; hand-counted fixtures per language |
-| Tree-sitter lacks type-aware facts | report `completeness` per fact type; use SCIP indexes when available |
-| Local and repo-graph builders drift | conformance test in Phase 4 |
-| Native Tree-sitter bindings break installs | prefer `web-tree-sitter` unless benchmarks rule it out |
+| Risk                                       | Mitigation                                                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Correct metrics change existing scores     | minor version + changelog; keep old values under a `legacy` formula version for one release        |
+| Tree-sitter grammars differ per language   | map grammar nodes to a small neutral set of control constructs; hand-counted fixtures per language |
+| Tree-sitter lacks type-aware facts         | report `completeness` per fact type; use SCIP indexes when available                               |
+| Local and repo-graph builders drift        | conformance test in Phase 4                                                                        |
+| Native Tree-sitter bindings break installs | prefer `web-tree-sitter` unless benchmarks rule it out                                             |
 
 ## Open Decisions (before Phase 3)
 

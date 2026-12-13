@@ -8,6 +8,27 @@ minor bumps may include breaking changes).
 
 ## [Unreleased]
 
+### Added
+- `docs/metrics.md` now has a generated metric catalog (classification,
+  reference, formula version, range, missing-data behavior and limitations
+  per metric). Regenerate with `npm run docs:metrics` after `npm run build`.
+
+### Changed
+- Internal: report-v1 file metrics now come from a validated metric registry.
+  The refactor itself does not change report output.
+- Internal: the scan now derives fan-in, churn, duplication, coverage, CRAP
+  and dependency depth through the registry, in dependency order, and
+  validates the architecture once. Report values and CLI behaviour are
+  unchanged.
+
+### Fixed
+- `json-v1` no longer reports numbers derived from incomplete input. For a
+  file with syntax errors, source-derived metrics are `unknown`
+  (`parse-error`), and `completeness.parsing` gives the share of files that
+  parsed. With `--domain`, fan-in, fan-out, dependency depth and duplication
+  percent are `unknown` (`input-missing`). Legacy `json` output only gains
+  `parseError: true` on broken files and `scan.domain` on domain runs.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

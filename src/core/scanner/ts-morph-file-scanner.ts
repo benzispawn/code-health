@@ -29,7 +29,7 @@ import { estimateNPathComplexity } from '../metrics/complexity/npath.metric';
 import { calculateLcomHs } from '../metrics/design/lcom-hs.metric';
 import { calculateMaintainabilityIndex } from '../metrics/maintainability/maintainability-index.metric';
 import { calculateFanOut } from '../metrics/coupling/fan-out.metric';
-import { getRequiredSourceFile } from './ts-morph-project';
+import { getRequiredSourceFile, hasSyntaxError } from './ts-morph-project';
 
 type FunctionLikeNode =
   | FunctionDeclaration
@@ -120,8 +120,16 @@ export function scanFileWithTsMorph(
       fanOut: calculateFanOut(imports),
       averageLcomHs:
         lcomHsValues.length === 0 ? undefined : average(lcomHsValues),
+      // Filled by the metric registry; declared here so that the key order
+      // of the JSON report does not depend on the order collectors run in.
+      churn: undefined,
+      coverage: undefined,
+      lineCoverage: undefined,
+      branchCoverage: undefined,
+      crapScore: undefined,
     },
     score: 100,
+    ...(hasSyntaxError(project, sourceFile) && { parseError: true }),
   };
 }
 

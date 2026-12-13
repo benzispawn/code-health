@@ -1,0 +1,619 @@
+{
+  "metrics": [
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.cyclomatic",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 3
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.cognitive",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 2
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.npath",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 3
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "maintainability.index",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 68
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.loc.physical",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 15
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.loc.logical",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 3
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.comment-lines",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 1
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "duplication.percent",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 20
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.fan-in",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.fan-out",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 1
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.dependency-depth",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 2
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "cohesion.lcom-hs.average",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "not-applicable"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "history.churn",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coverage.line",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 75
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coverage.branch",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 50
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "testability.crap",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 3.27
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "nestjs.controller-count",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "nestjs.endpoint-count",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.cyclomatic",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 4
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.cognitive",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 2
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.npath",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 8
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "maintainability.index",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 69
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.loc.physical",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 12
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.loc.logical",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 6
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.comment-lines",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "duplication.percent",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 63
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.fan-in",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 1
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.fan-out",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.dependency-depth",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "cohesion.lcom-hs.average",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "not-applicable"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "history.churn",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coverage.line",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coverage.branch",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "testability.crap",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "nestjs.controller-count",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "nestjs.endpoint-count",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.cyclomatic",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 5
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.cognitive",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 2
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "complexity.npath",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 9
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "maintainability.index",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 66
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.loc.physical",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 16
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.loc.logical",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 6
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "size.comment-lines",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "duplication.percent",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 67
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.fan-in",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 1
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.fan-out",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 1
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coupling.dependency-depth",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 1
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "cohesion.lcom-hs.average",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "not-applicable"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "history.churn",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coverage.line",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "coverage.branch",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "testability.crap",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "reason": "input-missing",
+        "status": "unknown"
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "nestjs.controller-count",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "legacy-1",
+      "metricId": "nestjs.endpoint-count",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 0
+      },
+      "scope": "file"
+    }
+  ],
+  "summary": {
+    "apiSurfaceSize": {
+      "status": "measured",
+      "value": 3
+    },
+    "architectureScore": {
+      "status": "measured",
+      "value": 100
+    },
+    "averageBranchCoverage": {
+      "status": "measured",
+      "value": 50
+    },
+    "averageLineCoverage": {
+      "status": "measured",
+      "value": 75
+    },
+    "complexityScore": {
+      "status": "measured",
+      "value": 100
+    },
+    "controllerCount": {
+      "status": "measured",
+      "value": 0
+    },
+    "couplingScore": {
+      "status": "measured",
+      "value": 100
+    },
+    "criticalFindingCount": {
+      "status": "measured",
+      "value": 0
+    },
+    "duplicationPercent": {
+      "status": "measured",
+      "value": 55
+    },
+    "endpointCount": {
+      "status": "measured",
+      "value": 0
+    },
+    "fileCount": {
+      "status": "measured",
+      "value": 3
+    },
+    "functionCount": {
+      "status": "measured",
+      "value": 5
+    },
+    "maintainabilityScore": {
+      "status": "measured",
+      "value": 68
+    },
+    "maxCrapScore": {
+      "status": "measured",
+      "value": 3.27
+    },
+    "maxDependencyDepth": {
+      "status": "measured",
+      "value": 2
+    },
+    "packageCycleCount": {
+      "status": "measured",
+      "value": 0
+    },
+    "publicExportCount": {
+      "status": "measured",
+      "value": 3
+    },
+    "score": {
+      "status": "measured",
+      "value": 87
+    },
+    "testabilityScore": {
+      "status": "measured",
+      "value": 56
+    }
+  }
+}

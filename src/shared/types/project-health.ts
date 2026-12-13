@@ -22,6 +22,8 @@ export interface ScanMetadata {
   commit?: string;
   generatedAt: string;
   scannedFileCount: number;
+  /** Set when the scan was limited to one domain (`--domain`). */
+  domain?: string;
 }
 
 export interface ProjectInfo {
@@ -65,6 +67,8 @@ export interface FileAnalysis {
   changeCoupling: CoupledFileAnalysis[];
   metrics: FileMetrics;
   score: number;
+  /** Set when the file has syntax errors, so source metrics are unreliable. */
+  parseError?: true;
 }
 
 export interface FunctionAnalysis {

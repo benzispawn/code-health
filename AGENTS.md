@@ -73,6 +73,7 @@ Load:
   - `npm run build`
   - `npm run check:fast` (format, types, lint, dependency rules, unit tests)
   - `npm run check` (full)
+  - `npm run mutate` (mutation-test the changed source files; run by the reviewer)
 - Report the exact commands run and any commands not run.
 
 ## Documentation Rules
