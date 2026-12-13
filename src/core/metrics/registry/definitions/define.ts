@@ -1,6 +1,9 @@
-import { measured, unknown } from '../../../../contracts/measured';
-import type { FileMetrics } from '../../../../shared/types/project-health';
-import type { MetricDefinition } from '../types';
+import { measured } from '../../../../contracts/measured';
+import type {
+  FileAnalysis,
+  FileMetrics,
+} from '../../../../shared/types/project-health';
+import type { MetricDefinition, MetricPatches } from '../types';
 
 export const LEGACY_FORMULA_VERSION = 'legacy-1';
 
@@ -8,52 +11,31 @@ type NumericKey = {
   [K in keyof FileMetrics]-?: FileMetrics[K] extends number ? K : never;
 }[keyof FileMetrics];
 
+type Defaulted = 'onMissing' | 'requires' | 'needsSource';
+
 type Descriptor = Omit<
   MetricDefinition,
-  'formulaVersion' | 'scope' | 'requires' | 'onMissing' | 'compute'
+  'formulaVersion' | 'scope' | 'compute' | Defaulted
 > &
-  Partial<Pick<MetricDefinition, 'onMissing' | 'requires'>> &
-  InputNeeds;
+  Partial<Pick<MetricDefinition, Defaulted>>;
 
-export interface InputNeeds {
-  /** Set when the value does not come from parsing the file's source. */
-  independentOfSource?: boolean;
-  /** Set when the value is only correct if the whole project was scanned. */
-  needsWholeProject?: boolean;
-}
-
-/** Builds a legacy-1 file metric with an explicit compute function. */
+/**
+ * Builds a legacy-1 file metric with an explicit compute function. Unless the
+ * descriptor says otherwise, the value comes from the file's own source.
+ * needsWholeProject has no default, so a cross-file metric cannot forget it.
+ */
 export function fileMetric(
   descriptor: Descriptor,
   compute: MetricDefinition['compute'],
 ): MetricDefinition {
-  const { independentOfSource, needsWholeProject, ...fields } = descriptor;
   return {
     requires: [],
     onMissing: 'unknown',
-    ...fields,
+    needsSource: true,
+    ...descriptor,
     formulaVersion: LEGACY_FORMULA_VERSION,
     scope: 'file',
-    compute: guardInputs({ independentOfSource, needsWholeProject }, compute),
-  };
-}
-
-/**
- * Reports unknown instead of a value derived from incomplete input. A parse
- * error wins over a domain-scoped scan.
- */
-function guardInputs(
-  { independentOfSource, needsWholeProject }: InputNeeds,
-  compute: MetricDefinition['compute'],
-): MetricDefinition['compute'] {
-  return (input) => {
-    if (input.file.parseError && !independentOfSource) {
-      return unknown('parse-error');
-    }
-    if (input.env.domainScoped && needsWholeProject) {
-      return unknown('input-missing');
-    }
-    return compute(input);
+    compute,
   };
 }
 
@@ -65,4 +47,12 @@ export function plainMetric(
   return fileMetric(descriptor, ({ file }) =>
     measured(file.metrics[key] as number),
   );
+}
+
+/** Builds collect patches from one value set per file. */
+export function patchEach(
+  files: FileAnalysis[],
+  patch: (file: FileAnalysis) => Partial<FileMetrics>,
+): MetricPatches {
+  return new Map(files.map((file) => [file.path, patch(file)]));
 }

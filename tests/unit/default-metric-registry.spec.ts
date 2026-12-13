@@ -252,3 +252,54 @@ describe('defaultMetricRegistry', () => {
     }
   });
 });
+
+describe('defaultMetricRegistry input needs and collectors', () => {
+  const INDEPENDENT_OF_SOURCE = [
+    'coupling.fan-in',
+    'history.churn',
+    'coverage.line',
+    'coverage.branch',
+  ];
+  const NEEDS_WHOLE_PROJECT = [
+    'duplication.percent',
+    'coupling.fan-in',
+    'coupling.fan-out',
+    'coupling.dependency-depth',
+  ];
+
+  it('declares needsSource and needsWholeProject for all 18 metrics', () => {
+    expect(
+      defaultMetricRegistry()
+        .all()
+        .map((d) => [d.id, d.needsSource, d.needsWholeProject]),
+    ).toEqual(
+      EXPECTED_IDS.map((id) => [
+        id,
+        !INDEPENDENT_OF_SOURCE.includes(id),
+        NEEDS_WHOLE_PROJECT.includes(id),
+      ]),
+    );
+  });
+
+  it.each([
+    'coupling.fan-in',
+    'history.churn',
+    'duplication.percent',
+    'coverage.line',
+    'coverage.branch',
+    'testability.crap',
+    'coupling.dependency-depth',
+  ])('gives %s a collect step', (id) => {
+    expect(typeof defaultMetricRegistry().get(id)?.collect).toBe('function');
+  });
+
+  it('makes testability.crap require complexity and coverage', () => {
+    const requires = defaultMetricRegistry().get('testability.crap')?.requires;
+    expect([...(requires ?? [])].sort()).toEqual([
+      'complexity.cognitive',
+      'complexity.cyclomatic',
+      'coverage.branch',
+      'coverage.line',
+    ]);
+  });
+});

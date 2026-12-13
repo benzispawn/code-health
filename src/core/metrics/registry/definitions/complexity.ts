@@ -8,6 +8,7 @@ export function complexityDefinitions(): MetricDefinition[] {
   return [
     plainMetric('cyclomaticComplexity', {
       id: 'complexity.cyclomatic',
+      needsWholeProject: false,
       name: 'Cyclomatic complexity',
       description:
         'Number of linearly independent paths, approximated from branching keywords and summed over the functions of the file.',
@@ -22,6 +23,7 @@ export function complexityDefinitions(): MetricDefinition[] {
     }),
     plainMetric('cognitiveComplexity', {
       id: 'complexity.cognitive',
+      needsWholeProject: false,
       name: 'Cognitive complexity',
       description:
         'Estimate of how hard code is to understand, weighting nesting.',
@@ -36,6 +38,7 @@ export function complexityDefinitions(): MetricDefinition[] {
     }),
     plainMetric('npathComplexity', {
       id: 'complexity.npath',
+      needsWholeProject: false,
       name: 'NPath complexity',
       description:
         'Estimated number of acyclic execution paths, summed over the functions of the file.',
@@ -52,6 +55,7 @@ export function complexityDefinitions(): MetricDefinition[] {
     }),
     plainMetric('maintainabilityIndex', {
       id: 'maintainability.index',
+      needsWholeProject: false,
       name: 'Maintainability index',
       description: 'Composite 0-100 score where higher is easier to maintain.',
       classification: 'published-metric',

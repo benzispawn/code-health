@@ -95,6 +95,53 @@ describe('git history anchoring', () => {
     );
   });
 
+  it('scans without a commit when anchoring outside a git repository', () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'code-health-nogit-'));
+    tempRoots.push(cwd);
+    fs.mkdirSync(path.join(cwd, 'src'));
+    fs.writeFileSync(path.join(cwd, 'src/a.ts'), 'export const a = 1;\n');
+
+    const report = scanProject({
+      cwd,
+      config: DEFAULT_CONFIG,
+      anchorToCommit: true,
+    });
+
+    expect(report.scan.commit).toBeUndefined();
+    expect(report.files.map((file) => file.path)).toEqual(['src/a.ts']);
+  });
+
+  it('reports each file the number of commits that touched it', () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'code-health-git-'));
+    tempRoots.push(cwd);
+    fs.mkdirSync(path.join(cwd, 'src'));
+    git(cwd, ['init', '-q']);
+    const commit = (name: string, value: number): void => {
+      fs.writeFileSync(
+        path.join(cwd, 'src', name),
+        `export const value = ${value};\n`,
+      );
+      git(cwd, ['add', '-A']);
+      git(cwd, ['commit', '-q', '-m', `${name} ${value}`], COMMIT_DATE);
+    };
+    commit('often.ts', 1);
+    commit('often.ts', 2);
+    commit('often.ts', 3);
+    commit('once.ts', 1);
+
+    const report = scanProject({
+      cwd,
+      config: DEFAULT_CONFIG,
+      anchorToCommit: true,
+    });
+
+    expect(
+      Object.fromEntries(
+        report.files.map((file) => [file.path, file.metrics.churn]),
+      ),
+    ).toEqual({ 'src/often.ts': 3, 'src/once.ts': 1 });
+  });
+
   it('records the commit and measures churn in the v1 report', () => {
     const cwd = createRepo();
     const report = buildReportV1(

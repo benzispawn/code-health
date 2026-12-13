@@ -125,13 +125,18 @@ Acceptance (met): identical reports for the same commit on different days (check
 ### Phase 2: Metric Registry
 
 - [x] `MetricDefinition` registry (2a): explicit default registry of the 18 file metrics, validated at register time
-- [ ] `scanProject` runs registered metrics in dependency order (2b: post-scan metrics through the registry)
-- [ ] remove duplicate `validateArchitecture` call (2b: call it once)
+- [x] `scanProject` runs registered metrics in dependency order (2b: post-scan metrics through the registry)
+- [x] remove duplicate `validateArchitecture` call (2b: call it once)
 - [x] generate `docs/metrics.md` catalog from the registry (`npm run docs:metrics`)
 
 Tests: unique ids, no dependency cycles, each metric has a reference or `heuristic` classification.
 
 Acceptance: adding a metric touches only its module and tests; report values identical to Phase 1.
+
+Deferred:
+
+- Per-file source metrics are still computed by the ts-morph scanner, not by the registry (Phase 3 file model).
+- A metric that needs a new value or input also changes `FileMetrics` or `MetricCollectContext`, so "adding a metric touches only its module and tests" holds only for metrics built from existing fields and inputs.
 
 Note: value-affecting metric work (keyword counts, MI volume stand-in) stays in Phase 3; the catalog documents these limitations honestly.
 
@@ -143,6 +148,7 @@ Note: value-affecting metric work (keyword counts, MI volume stand-in) stays in 
 - [ ] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
 - [ ] Tree-sitter adapters: Python, Go, Rust, Java (in that order)
 - [ ] file discovery and churn driven by registered adapter extensions
+- [ ] summary values, findings and legacy `json` numbers no longer computed from broken or domain-limited input, including healthy files that relate to a broken file (deferred from Phase 1; legacy `json` changes need their own decision)
 
 Tests: per-language fixtures with hand-counted values; property tests (cyclomatic >= 1, adding a branch never lowers it); optional-chaining regression fixture.
 

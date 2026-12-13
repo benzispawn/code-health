@@ -130,3 +130,28 @@ describe('MetricDefinition validation at register time', () => {
     );
   });
 });
+
+describe('MetricDefinition input needs', () => {
+  it.each([
+    ['missing needsSource', { needsSource: undefined }, /needsSource/],
+    ['non-boolean needsSource', { needsSource: 'true' }, /needsSource/],
+    [
+      'missing needsWholeProject',
+      { needsWholeProject: undefined },
+      /needsWholeProject/,
+    ],
+    [
+      'non-boolean needsWholeProject',
+      { needsWholeProject: 0 },
+      /needsWholeProject/,
+    ],
+  ])('rejects %s', (_label, patch, message) => {
+    expect(() => register(invalid(patch))).toThrow(message);
+  });
+});
+
+describe('MetricDefinition collect step', () => {
+  it('rejects a collect that is not a function', () => {
+    expect(() => register(invalid({ collect: 'nope' }))).toThrow(/collect/);
+  });
+});

@@ -27,6 +27,7 @@ function findProblem(d: MetricDefinition): string | undefined {
     textProblem(d) ??
     enumProblem(d) ??
     structureProblem(d) ??
+    inputProblem(d) ??
     referenceProblem(d)
   );
 }
@@ -58,6 +59,16 @@ function structureProblem(d: MetricDefinition): string | undefined {
     return 'range min must not exceed max';
   }
   if (typeof d.compute !== 'function') return 'compute must be a function';
+  return undefined;
+}
+
+function inputProblem(d: MetricDefinition): string | undefined {
+  const flags = ['needsSource', 'needsWholeProject'] as const;
+  const invalid = flags.find((flag) => typeof d[flag] !== 'boolean');
+  if (invalid) return `${invalid} must be a boolean`;
+  if (d.collect !== undefined && typeof d.collect !== 'function') {
+    return 'collect must be a function';
+  }
   return undefined;
 }
 

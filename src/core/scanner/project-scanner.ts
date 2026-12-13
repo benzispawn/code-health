@@ -1,35 +1,24 @@
-import fs from 'node:fs';
 import type { CodeHealthConfig } from '../../shared/types/config';
 import type {
   DomainAnalysis,
   ProjectHealthReport,
 } from '../../shared/types/project-health';
-import { relativePosix } from '../../shared/fs/path-utils';
 import { validateArchitecture } from '../architecture/architecture-validator';
 import { analyzeUnusedExports } from '../dead-code/unused-exports';
-import {
-  buildPackageDependencyGraph,
-  calculateDependencyDepths,
-} from '../architecture/dependency-graph';
-import {
-  analyzeChangeCoupling,
-  readGitChangeSets,
-} from '../git/change-coupling';
-import { readGitChurn } from '../git/churn-reader';
-import { readHeadCommit } from '../git/head-commit';
+import { buildPackageDependencyGraph } from '../architecture/dependency-graph';
+import { analyzeChangeCoupling } from '../git/change-coupling';
 import { calculateHotspots } from '../git/hotspot-calculator';
-import { applyFanIn } from '../metrics/coupling/fan-in.metric';
 import { calculatePackageStability } from '../metrics/coupling/package-stability.metric';
 import { readLcovCoverage } from '../metrics/coverage/lcov-reader';
-import { calculateDuplicationMetrics } from '../metrics/maintainability/duplication.metric';
-import { calculateCrapScore } from '../metrics/testability/crap-score.metric';
-import { calculateEffectiveCoverage } from '../metrics/testability/effective-coverage.metric';
+import { collectMetrics } from '../metrics/registry/collect-metrics';
+import { defaultMetricRegistry } from '../metrics/registry/default-registry';
 import {
   applyFileScores,
   calculateHealthSummary,
 } from '../scoring/health-score-calculator';
 import { createRefactorRecommendations } from '../scoring/refactor-priority-calculator';
 import { findSourceFiles } from './file-scanner';
+import { readDuplication, readGitHistory } from './signal-inputs';
 import { scanFileWithTsMorph } from './ts-morph-file-scanner';
 import { createTsMorphProject } from './ts-morph-project';
 
@@ -61,83 +50,24 @@ export function scanProject(options: ScanProjectOptions): ProjectHealthReport {
       project,
     ),
   );
-  const sourceFilesByRelativePath = new Map(
-    sourceFiles.map((filePath) => [
-      relativePosix(options.cwd, filePath),
-      filePath,
-    ]),
+  const history = readGitHistory(
+    options.cwd,
+    options.includeGit !== false,
+    options.anchorToCommit === true,
   );
-  const headCommit =
-    options.includeGit === false ? undefined : readHeadCommit(options.cwd);
-  const anchor = options.anchorToCommit ? headCommit?.epochSeconds : undefined;
-  const churn =
-    options.includeGit === false
-      ? new Map<string, number>()
-      : readGitChurn(options.cwd, undefined, anchor);
-  const changeSets =
-    options.includeGit === false
-      ? []
-      : readGitChangeSets(options.cwd, undefined, anchor);
-  const changeCoupling = analyzeChangeCoupling(changeSets);
-  const coverage = readLcovCoverage(options.cwd);
-  const duplication = calculateDuplicationMetrics(
-    scannedFiles.map((file) => ({
-      path: file.path,
-      source: fs.readFileSync(
-        sourceFilesByRelativePath.get(file.path) as string,
-        'utf8',
-      ),
-    })),
-  );
-  const filesWithSignals = applyFanIn(scannedFiles).map((file) => {
-    const coverageEntry = coverage.get(file.path);
-    const fileWithCoverage = {
-      ...file,
-      metrics: {
-        ...file.metrics,
-        churn: churn.get(file.path) ?? 0,
-        duplicationPercent:
-          duplication.fileDuplicationPercent.get(file.path) ?? 0,
-        coverage: coverageEntry?.lineCoverage,
-        lineCoverage: coverageEntry?.lineCoverage,
-        branchCoverage: coverageEntry?.branchCoverage,
-      },
-    };
-    const effectiveCoverage = calculateEffectiveCoverage(
-      fileWithCoverage,
-      options.config,
-    );
-
-    return {
-      ...fileWithCoverage,
-      changeCoupling: changeCoupling.byFile.get(file.path) ?? [],
-      metrics: {
-        ...fileWithCoverage.metrics,
-        crapScore: calculateCrapScore({
-          complexity: Math.max(
-            fileWithCoverage.metrics.cyclomaticComplexity,
-            fileWithCoverage.metrics.cognitiveComplexity,
-          ),
-          coveragePercent: effectiveCoverage,
-        }),
-      },
-    };
+  const changeCoupling = analyzeChangeCoupling(history.changeSets);
+  const duplication = readDuplication(options.cwd, sourceFiles, scannedFiles);
+  const collectedFiles = collectMetrics(defaultMetricRegistry(), scannedFiles, {
+    config: options.config,
+    churn: history.churn,
+    coverage: readLcovCoverage(options.cwd),
+    duplication,
   });
-  const initialArchitecture = validateArchitecture(
-    filesWithSignals,
-    options.config,
-  );
-  const dependencyDepths = calculateDependencyDepths(
-    initialArchitecture.dependencyGraph,
-  );
-  const filesWithDepth = filesWithSignals.map((file) => ({
+  const coupledFiles = collectedFiles.map((file) => ({
     ...file,
-    metrics: {
-      ...file.metrics,
-      dependencyDepth: dependencyDepths.get(file.path) ?? 0,
-    },
+    changeCoupling: changeCoupling.byFile.get(file.path) ?? [],
   }));
-  const scoredFiles = applyFileScores(filesWithDepth, options.config);
+  const scoredFiles = applyFileScores(coupledFiles, options.config);
   const architecture = validateArchitecture(scoredFiles, options.config);
   const packageStability = calculatePackageStability(
     buildPackageDependencyGraph(
@@ -162,7 +92,7 @@ export function scanProject(options: ScanProjectOptions): ProjectHealthReport {
   return {
     scan: {
       root: options.cwd,
-      commit: headCommit?.sha,
+      commit: history.headCommit?.sha,
       generatedAt: new Date().toISOString(),
       scannedFileCount: scoredFiles.length,
       ...(options.domain && { domain: options.domain }),

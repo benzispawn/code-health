@@ -7,6 +7,7 @@ import {
 import type { MetricResult } from '../../../contracts/report-v1';
 import { LEGACY_FORMULA_VERSION as LEGACY_VERSION } from '../../metrics/registry/definitions/define';
 import { defaultMetricRegistry } from '../../metrics/registry/default-registry';
+import { evaluateMetric } from '../../metrics/registry/evaluate-metric';
 import type { ProjectHealthReport } from '../../../shared/types/project-health';
 
 /** Formula version of metrics as computed before the Phase 3 rewrite. */
@@ -26,7 +27,7 @@ export function buildMetrics(report: ProjectHealthReport): MetricResult[] {
         formulaVersion: definition.formulaVersion,
         scope: definition.scope,
         path: file.path,
-        result: definition.compute({ file, env }),
+        result: evaluateMetric(definition, { file, env }),
       })),
     );
 }

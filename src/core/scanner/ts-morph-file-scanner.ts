@@ -120,6 +120,13 @@ export function scanFileWithTsMorph(
       fanOut: calculateFanOut(imports),
       averageLcomHs:
         lcomHsValues.length === 0 ? undefined : average(lcomHsValues),
+      // Filled by the metric registry; declared here so that the key order
+      // of the JSON report does not depend on the order collectors run in.
+      churn: undefined,
+      coverage: undefined,
+      lineCoverage: undefined,
+      branchCoverage: undefined,
+      crapScore: undefined,
     },
     score: 100,
     ...(hasSyntaxError(project, sourceFile) && { parseError: true }),

@@ -16,6 +16,10 @@ minor bumps may include breaking changes).
 ### Changed
 - Internal: report-v1 file metrics now come from a validated metric registry.
   The refactor itself does not change report output.
+- Internal: the scan now derives fan-in, churn, duplication, coverage, CRAP
+  and dependency depth through the registry, in dependency order, and
+  validates the architecture once. Report values and CLI behaviour are
+  unchanged.
 
 ### Fixed
 - `json-v1` no longer reports numbers derived from incomplete input. For a

@@ -1,10 +1,25 @@
-import type { MetricDefinition } from '../types';
-import { plainMetric } from './define';
+import type { FileAnalysis } from '../../../../shared/types/project-health';
+import type {
+  MetricCollectContext,
+  MetricDefinition,
+  MetricPatches,
+} from '../types';
+import { patchEach, plainMetric } from './define';
+
+function collectDuplication(
+  files: FileAnalysis[],
+  { duplication }: MetricCollectContext,
+): MetricPatches {
+  return patchEach(files, (file) => ({
+    duplicationPercent: duplication.fileDuplicationPercent.get(file.path) ?? 0,
+  }));
+}
 
 export function sizeDefinitions(): MetricDefinition[] {
   return [
     plainMetric('physicalLoc', {
       id: 'size.loc.physical',
+      needsWholeProject: false,
       name: 'Physical lines of code',
       description: 'Total number of lines in the file.',
       classification: 'tool-convention',
@@ -13,6 +28,7 @@ export function sizeDefinitions(): MetricDefinition[] {
     }),
     plainMetric('logicalLoc', {
       id: 'size.loc.logical',
+      needsWholeProject: false,
       name: 'Logical lines of code',
       description: 'Number of statement nodes in the syntax tree of the file.',
       classification: 'tool-convention',
@@ -22,6 +38,7 @@ export function sizeDefinitions(): MetricDefinition[] {
     }),
     plainMetric('commentLines', {
       id: 'size.comment-lines',
+      needsWholeProject: false,
       name: 'Comment lines',
       description:
         'Number of lines that start a line comment or are part of a block comment.',
@@ -33,6 +50,7 @@ export function sizeDefinitions(): MetricDefinition[] {
     plainMetric('duplicationPercent', {
       id: 'duplication.percent',
       needsWholeProject: true,
+      collect: collectDuplication,
       name: 'Duplication percent',
       description:
         'Percentage of meaningful lines that also appear in another file.',

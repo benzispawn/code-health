@@ -14,6 +14,8 @@ export function makeDefinition(
     requires: [],
     range: { min: 0 },
     onMissing: 'unknown',
+    needsSource: false,
+    needsWholeProject: false,
     limitations: 'Only used in tests.',
     compute: () => measured(1),
     ...overrides,

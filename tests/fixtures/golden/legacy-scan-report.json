@@ -1,0 +1,895 @@
+{
+  "scan": {
+    "scannedFileCount": 7
+  },
+  "project": {
+    "name": "nestjs-project",
+    "framework": "nestjs",
+    "sourceRoot": "src",
+    "architecture": "layered"
+  },
+  "summary": {
+    "score": 75,
+    "complexityScore": 91,
+    "maintainabilityScore": 73,
+    "couplingScore": 100,
+    "architectureScore": 47,
+    "testabilityScore": 53,
+    "fileCount": 7,
+    "functionCount": 11,
+    "criticalFindingCount": 4,
+    "duplicationPercent": 30,
+    "maxDependencyDepth": 3,
+    "averageLineCoverage": 65,
+    "averageBranchCoverage": 38,
+    "maxCrapScore": 182.18,
+    "apiSurfaceSize": 11,
+    "publicExportCount": 9,
+    "controllerCount": 1,
+    "endpointCount": 1,
+    "packageCycleCount": 1
+  },
+  "files": [
+    {
+      "path": "src/billing/billing.controller.ts",
+      "domain": "billing",
+      "layer": "controller",
+      "loc": 13,
+      "functions": [
+        {
+          "name": "constructor",
+          "lineStart": 6,
+          "lineEnd": 9,
+          "loc": 4,
+          "decorators": [],
+          "cyclomaticComplexity": 1,
+          "cognitiveComplexity": 0,
+          "npathComplexity": 1,
+          "parameterCount": 2
+        },
+        {
+          "name": "list",
+          "lineStart": 11,
+          "lineEnd": 14,
+          "loc": 4,
+          "decorators": [
+            "Get"
+          ],
+          "cyclomaticComplexity": 1,
+          "cognitiveComplexity": 0,
+          "npathComplexity": 1,
+          "parameterCount": 0
+        }
+      ],
+      "classes": [
+        {
+          "name": "BillingController",
+          "decorators": [
+            "Controller"
+          ],
+          "lineStart": 4,
+          "lineEnd": 15,
+          "loc": 12,
+          "methods": [
+            "list"
+          ],
+          "methodCount": 1,
+          "instanceFields": [
+            "billing",
+            "plans"
+          ],
+          "cohesion": {
+            "fieldCount": 2,
+            "methodCount": 2,
+            "methodFieldIntersections": 4,
+            "lcomHs": 0
+          }
+        }
+      ],
+      "imports": [
+        {
+          "source": "./billing.service",
+          "resolvedPath": "src/billing/billing.service.ts",
+          "isRelative": true
+        },
+        {
+          "source": "./repositories/plan.repository",
+          "resolvedPath": "src/billing/repositories/plan.repository.ts",
+          "isRelative": true
+        }
+      ],
+      "changeCoupling": [],
+      "metrics": {
+        "maintainabilityIndex": 66,
+        "cyclomaticComplexity": 2,
+        "cognitiveComplexity": 0,
+        "npathComplexity": 2,
+        "physicalLoc": 16,
+        "logicalLoc": 1,
+        "commentLines": 0,
+        "commentRatio": 0,
+        "duplicationPercent": 0,
+        "dependencyDepth": 3,
+        "publicExportCount": 1,
+        "controllerCount": 1,
+        "endpointCount": 1,
+        "fanIn": 0,
+        "fanOut": 2,
+        "averageLcomHs": 0,
+        "churn": 0
+      },
+      "score": 100
+    },
+    {
+      "path": "src/billing/billing.service.ts",
+      "domain": "billing",
+      "layer": "service",
+      "loc": 32,
+      "functions": [
+        {
+          "name": "summarizeInvoice",
+          "lineStart": 29,
+          "lineEnd": 35,
+          "loc": 7,
+          "decorators": [],
+          "cyclomaticComplexity": 2,
+          "cognitiveComplexity": 2,
+          "npathComplexity": 2,
+          "parameterCount": 1
+        },
+        {
+          "name": "constructor",
+          "lineStart": 5,
+          "lineEnd": 5,
+          "loc": 1,
+          "decorators": [],
+          "cyclomaticComplexity": 1,
+          "cognitiveComplexity": 0,
+          "npathComplexity": 1,
+          "parameterCount": 1
+        },
+        {
+          "name": "price",
+          "lineStart": 8,
+          "lineEnd": 26,
+          "loc": 19,
+          "decorators": [],
+          "cyclomaticComplexity": 8,
+          "cognitiveComplexity": 22,
+          "npathComplexity": 32,
+          "parameterCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "BillingService",
+          "decorators": [],
+          "lineStart": 4,
+          "lineEnd": 27,
+          "loc": 24,
+          "methods": [
+            "price"
+          ],
+          "methodCount": 1,
+          "instanceFields": [
+            "plans"
+          ],
+          "cohesion": {
+            "fieldCount": 1,
+            "methodCount": 2,
+            "methodFieldIntersections": 1
+          }
+        }
+      ],
+      "imports": [
+        {
+          "source": "./repositories/plan.repository",
+          "resolvedPath": "src/billing/repositories/plan.repository.ts",
+          "isRelative": true
+        },
+        {
+          "source": "./internal/rates",
+          "resolvedPath": "src/billing/internal/rates.ts",
+          "isRelative": true
+        }
+      ],
+      "changeCoupling": [],
+      "metrics": {
+        "maintainabilityIndex": 53,
+        "cyclomaticComplexity": 11,
+        "cognitiveComplexity": 24,
+        "npathComplexity": 35,
+        "physicalLoc": 36,
+        "logicalLoc": 15,
+        "commentLines": 1,
+        "commentRatio": 3,
+        "duplicationPercent": 42,
+        "dependencyDepth": 2,
+        "publicExportCount": 2,
+        "controllerCount": 0,
+        "endpointCount": 0,
+        "fanIn": 2,
+        "fanOut": 2,
+        "churn": 0,
+        "coverage": 45,
+        "lineCoverage": 45,
+        "branchCoverage": 25,
+        "crapScore": 182.18
+      },
+      "score": 13
+    },
+    {
+      "path": "src/billing/internal/rates.ts",
+      "domain": "billing",
+      "loc": 3,
+      "functions": [
+        {
+          "name": "rateFor",
+          "lineStart": 1,
+          "lineEnd": 3,
+          "loc": 3,
+          "decorators": [],
+          "cyclomaticComplexity": 2,
+          "cognitiveComplexity": 0,
+          "npathComplexity": 2,
+          "parameterCount": 1
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "changeCoupling": [],
+      "metrics": {
+        "maintainabilityIndex": 86,
+        "cyclomaticComplexity": 2,
+        "cognitiveComplexity": 0,
+        "npathComplexity": 2,
+        "physicalLoc": 4,
+        "logicalLoc": 1,
+        "commentLines": 0,
+        "commentRatio": 0,
+        "duplicationPercent": 0,
+        "dependencyDepth": 0,
+        "publicExportCount": 1,
+        "controllerCount": 0,
+        "endpointCount": 0,
+        "fanIn": 2,
+        "fanOut": 0,
+        "churn": 0,
+        "coverage": 100,
+        "lineCoverage": 100,
+        "branchCoverage": 50,
+        "crapScore": 2.01
+      },
+      "score": 100
+    },
+    {
+      "path": "src/billing/repositories/plan.repository.ts",
+      "domain": "billing",
+      "layer": "repository",
+      "loc": 7,
+      "functions": [
+        {
+          "name": "find",
+          "lineStart": 6,
+          "lineEnd": 8,
+          "loc": 3,
+          "decorators": [],
+          "cyclomaticComplexity": 1,
+          "cognitiveComplexity": 0,
+          "npathComplexity": 1,
+          "parameterCount": 0
+        }
+      ],
+      "classes": [
+        {
+          "name": "PlanRepository",
+          "decorators": [],
+          "lineStart": 3,
+          "lineEnd": 9,
+          "loc": 7,
+          "methods": [
+            "find"
+          ],
+          "methodCount": 1,
+          "instanceFields": [
+            "owner"
+          ],
+          "cohesion": {
+            "fieldCount": 1,
+            "methodCount": 1,
+            "methodFieldIntersections": 0
+          }
+        }
+      ],
+      "imports": [
+        {
+          "source": "../billing.service",
+          "resolvedPath": "src/billing/billing.service.ts",
+          "isRelative": true
+        }
+      ],
+      "changeCoupling": [],
+      "metrics": {
+        "maintainabilityIndex": 76,
+        "cyclomaticComplexity": 1,
+        "cognitiveComplexity": 0,
+        "npathComplexity": 1,
+        "physicalLoc": 10,
+        "logicalLoc": 1,
+        "commentLines": 0,
+        "commentRatio": 0,
+        "duplicationPercent": 0,
+        "dependencyDepth": 1,
+        "publicExportCount": 1,
+        "controllerCount": 0,
+        "endpointCount": 0,
+        "fanIn": 2,
+        "fanOut": 1,
+        "churn": 0
+      },
+      "score": 100
+    },
+    {
+      "path": "src/users/domain/user.ts",
+      "domain": "users",
+      "layer": "domain",
+      "loc": 4,
+      "functions": [
+        {
+          "name": "loadUser",
+          "lineStart": 3,
+          "lineEnd": 5,
+          "loc": 3,
+          "decorators": [],
+          "cyclomaticComplexity": 2,
+          "cognitiveComplexity": 0,
+          "npathComplexity": 2,
+          "parameterCount": 2
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../infrastructure/user-store",
+          "resolvedPath": "src/users/infrastructure/user-store.ts",
+          "isRelative": true
+        }
+      ],
+      "changeCoupling": [],
+      "metrics": {
+        "maintainabilityIndex": 82,
+        "cyclomaticComplexity": 2,
+        "cognitiveComplexity": 0,
+        "npathComplexity": 2,
+        "physicalLoc": 6,
+        "logicalLoc": 1,
+        "commentLines": 0,
+        "commentRatio": 0,
+        "duplicationPercent": 0,
+        "dependencyDepth": 1,
+        "publicExportCount": 1,
+        "controllerCount": 0,
+        "endpointCount": 0,
+        "fanIn": 0,
+        "fanOut": 1,
+        "churn": 0
+      },
+      "score": 100
+    },
+    {
+      "path": "src/users/infrastructure/user-store.ts",
+      "domain": "users",
+      "layer": "infrastructure",
+      "loc": 5,
+      "functions": [
+        {
+          "name": "read",
+          "lineStart": 2,
+          "lineEnd": 4,
+          "loc": 3,
+          "decorators": [],
+          "cyclomaticComplexity": 1,
+          "cognitiveComplexity": 0,
+          "npathComplexity": 1,
+          "parameterCount": 1
+        }
+      ],
+      "classes": [
+        {
+          "name": "UserStore",
+          "decorators": [],
+          "lineStart": 1,
+          "lineEnd": 5,
+          "loc": 5,
+          "methods": [
+            "read"
+          ],
+          "methodCount": 1,
+          "instanceFields": [],
+          "cohesion": {
+            "fieldCount": 0,
+            "methodCount": 1,
+            "methodFieldIntersections": 0
+          }
+        }
+      ],
+      "imports": [],
+      "changeCoupling": [],
+      "metrics": {
+        "maintainabilityIndex": 80,
+        "cyclomaticComplexity": 1,
+        "cognitiveComplexity": 0,
+        "npathComplexity": 1,
+        "physicalLoc": 6,
+        "logicalLoc": 1,
+        "commentLines": 0,
+        "commentRatio": 0,
+        "duplicationPercent": 0,
+        "dependencyDepth": 0,
+        "publicExportCount": 1,
+        "controllerCount": 0,
+        "endpointCount": 0,
+        "fanIn": 1,
+        "fanOut": 0,
+        "churn": 0
+      },
+      "score": 100
+    },
+    {
+      "path": "src/users/users.service.ts",
+      "domain": "users",
+      "layer": "service",
+      "loc": 13,
+      "functions": [
+        {
+          "name": "summarizeInvoice",
+          "lineStart": 9,
+          "lineEnd": 15,
+          "loc": 7,
+          "decorators": [],
+          "cyclomaticComplexity": 2,
+          "cognitiveComplexity": 2,
+          "npathComplexity": 2,
+          "parameterCount": 1
+        },
+        {
+          "name": "quote",
+          "lineStart": 4,
+          "lineEnd": 6,
+          "loc": 3,
+          "decorators": [],
+          "cyclomaticComplexity": 1,
+          "cognitiveComplexity": 0,
+          "npathComplexity": 1,
+          "parameterCount": 1
+        }
+      ],
+      "classes": [
+        {
+          "name": "UsersService",
+          "decorators": [],
+          "lineStart": 3,
+          "lineEnd": 7,
+          "loc": 5,
+          "methods": [
+            "quote"
+          ],
+          "methodCount": 1,
+          "instanceFields": [],
+          "cohesion": {
+            "fieldCount": 0,
+            "methodCount": 1,
+            "methodFieldIntersections": 0
+          }
+        }
+      ],
+      "imports": [
+        {
+          "source": "../billing/internal/rates",
+          "resolvedPath": "src/billing/internal/rates.ts",
+          "isRelative": true
+        }
+      ],
+      "changeCoupling": [],
+      "metrics": {
+        "maintainabilityIndex": 66,
+        "cyclomaticComplexity": 3,
+        "cognitiveComplexity": 2,
+        "npathComplexity": 3,
+        "physicalLoc": 16,
+        "logicalLoc": 5,
+        "commentLines": 0,
+        "commentRatio": 0,
+        "duplicationPercent": 63,
+        "dependencyDepth": 1,
+        "publicExportCount": 2,
+        "controllerCount": 0,
+        "endpointCount": 0,
+        "fanIn": 0,
+        "fanOut": 1,
+        "churn": 0,
+        "coverage": 50,
+        "lineCoverage": 50,
+        "crapScore": 4.13
+      },
+      "score": 13
+    }
+  ],
+  "domains": [
+    {
+      "name": "billing",
+      "fileCount": 4,
+      "averageScore": 78,
+      "architectureViolations": 2
+    },
+    {
+      "name": "users",
+      "fileCount": 3,
+      "averageScore": 71,
+      "architectureViolations": 2
+    }
+  ],
+  "architecture": {
+    "score": 47,
+    "violations": [
+      {
+        "file": "src/billing/billing.controller.ts",
+        "importedFile": "src/billing/repositories/plan.repository.ts",
+        "rule": "controller-must-not-import-repository",
+        "message": "controller file imports disallowed repository file",
+        "severity": "error"
+      },
+      {
+        "file": "src/users/domain/user.ts",
+        "importedFile": "src/users/infrastructure/user-store.ts",
+        "rule": "domain-must-not-import-infrastructure",
+        "message": "domain file imports disallowed infrastructure file",
+        "severity": "error"
+      },
+      {
+        "file": "src/users/users.service.ts",
+        "importedFile": "src/billing/internal/rates.ts",
+        "rule": "cross-domain-internal-import",
+        "message": "users imports billing internal code",
+        "severity": "error"
+      },
+      {
+        "file": "src/billing/billing.service.ts",
+        "rule": "circular-dependency",
+        "message": "Circular dependency detected: src/billing/billing.service.ts -> src/billing/repositories/plan.repository.ts",
+        "severity": "error"
+      },
+      {
+        "file": "src/billing",
+        "rule": "package-cycle",
+        "message": "Package cycle detected: src/billing -> src/billing/repositories",
+        "severity": "warning"
+      }
+    ],
+    "circularDependencies": [
+      {
+        "files": [
+          "src/billing/billing.service.ts",
+          "src/billing/repositories/plan.repository.ts"
+        ]
+      }
+    ],
+    "packageCycles": [
+      {
+        "files": [
+          "src/billing",
+          "src/billing/repositories"
+        ]
+      }
+    ],
+    "dependencyGraph": {
+      "nodes": [
+        "src/billing/billing.controller.ts",
+        "src/billing/billing.service.ts",
+        "src/billing/internal/rates.ts",
+        "src/billing/repositories/plan.repository.ts",
+        "src/users/domain/user.ts",
+        "src/users/infrastructure/user-store.ts",
+        "src/users/users.service.ts"
+      ],
+      "edges": [
+        {
+          "from": "src/billing/billing.controller.ts",
+          "to": "src/billing/billing.service.ts"
+        },
+        {
+          "from": "src/billing/billing.controller.ts",
+          "to": "src/billing/repositories/plan.repository.ts"
+        },
+        {
+          "from": "src/billing/billing.service.ts",
+          "to": "src/billing/internal/rates.ts"
+        },
+        {
+          "from": "src/billing/billing.service.ts",
+          "to": "src/billing/repositories/plan.repository.ts"
+        },
+        {
+          "from": "src/billing/repositories/plan.repository.ts",
+          "to": "src/billing/billing.service.ts"
+        },
+        {
+          "from": "src/users/domain/user.ts",
+          "to": "src/users/infrastructure/user-store.ts"
+        },
+        {
+          "from": "src/users/users.service.ts",
+          "to": "src/billing/internal/rates.ts"
+        }
+      ]
+    }
+  },
+  "packageStability": [
+    {
+      "packagePath": "src/billing",
+      "afferentCoupling": 1,
+      "efferentCoupling": 2,
+      "instability": 0.67
+    },
+    {
+      "packagePath": "src/billing/internal",
+      "afferentCoupling": 2,
+      "efferentCoupling": 0,
+      "instability": 0
+    },
+    {
+      "packagePath": "src/billing/repositories",
+      "afferentCoupling": 1,
+      "efferentCoupling": 1,
+      "instability": 0.5
+    },
+    {
+      "packagePath": "src/users",
+      "afferentCoupling": 0,
+      "efferentCoupling": 1,
+      "instability": 1
+    },
+    {
+      "packagePath": "src/users/domain",
+      "afferentCoupling": 0,
+      "efferentCoupling": 1,
+      "instability": 1
+    },
+    {
+      "packagePath": "src/users/infrastructure",
+      "afferentCoupling": 1,
+      "efferentCoupling": 0,
+      "instability": 0
+    }
+  ],
+  "unusedExports": [
+    {
+      "file": "src/billing/billing.service.ts",
+      "exportName": "summarizeInvoice",
+      "kind": "function",
+      "reason": "Named export has no internal named-import consumers"
+    },
+    {
+      "file": "src/users/domain/user.ts",
+      "exportName": "loadUser",
+      "kind": "function",
+      "reason": "Named export has no internal named-import consumers"
+    },
+    {
+      "file": "src/users/users.service.ts",
+      "exportName": "summarizeInvoice",
+      "kind": "function",
+      "reason": "Named export has no internal named-import consumers"
+    },
+    {
+      "file": "src/users/users.service.ts",
+      "exportName": "UsersService",
+      "kind": "class",
+      "reason": "Named export has no internal named-import consumers"
+    }
+  ],
+  "duplication": {
+    "percent": 30,
+    "groups": [
+      {
+        "fingerprint": "e84414ec",
+        "normalizedText": "export function summarizeInvoice(amounts: number[]): number {\nlet runningInvoiceTotal = 0;\nfor (const currentAmount of amounts) {\nrunningInvoiceTotal = runningInvoiceTotal + currentAmount;\nreturn runningInvoiceTotal;",
+        "occurrences": [
+          {
+            "file": "src/billing/billing.service.ts",
+            "lineStart": 29,
+            "lineEnd": 34
+          },
+          {
+            "file": "src/users/users.service.ts",
+            "lineStart": 9,
+            "lineEnd": 14
+          }
+        ],
+        "lineCount": 6,
+        "severity": "High"
+      }
+    ]
+  },
+  "changeCoupling": {
+    "minSharedCommits": 2,
+    "maxFilesPerCommit": 6,
+    "pairs": []
+  },
+  "hotspots": [],
+  "recommendations": [
+    {
+      "file": "src/billing/billing.service.ts",
+      "type": "extract-method",
+      "priority": "Very High",
+      "reason": "price has cognitive complexity 22"
+    },
+    {
+      "file": "src/billing/billing.service.ts",
+      "type": "add-tests",
+      "priority": "Very High",
+      "reason": "Effective coverage is 35% for complexity 24; CRAP score is 182.18"
+    },
+    {
+      "file": "src/billing/billing.controller.ts",
+      "type": "fix-architecture",
+      "priority": "High",
+      "reason": "controller file imports disallowed repository file"
+    },
+    {
+      "file": "src/users/domain/user.ts",
+      "type": "fix-architecture",
+      "priority": "High",
+      "reason": "domain file imports disallowed infrastructure file"
+    },
+    {
+      "file": "src/users/users.service.ts",
+      "type": "fix-architecture",
+      "priority": "High",
+      "reason": "users imports billing internal code"
+    },
+    {
+      "file": "src/billing/billing.service.ts",
+      "type": "fix-architecture",
+      "priority": "High",
+      "reason": "Circular dependency detected: src/billing/billing.service.ts -> src/billing/repositories/plan.repository.ts"
+    },
+    {
+      "file": "src/users/users.service.ts",
+      "type": "add-tests",
+      "priority": "Medium",
+      "reason": "Effective coverage is 50% for complexity 3; CRAP score is 4.13"
+    },
+    {
+      "file": "src/billing",
+      "type": "fix-architecture",
+      "priority": "Medium",
+      "reason": "Package cycle detected: src/billing -> src/billing/repositories"
+    },
+    {
+      "file": "src/billing/billing.service.ts",
+      "type": "reduce-coupling",
+      "priority": "Low",
+      "reason": "Unused export candidate: summarizeInvoice (function)"
+    },
+    {
+      "file": "src/users/domain/user.ts",
+      "type": "reduce-coupling",
+      "priority": "Low",
+      "reason": "Unused export candidate: loadUser (function)"
+    },
+    {
+      "file": "src/users/users.service.ts",
+      "type": "reduce-coupling",
+      "priority": "Low",
+      "reason": "Unused export candidate: summarizeInvoice (function)"
+    },
+    {
+      "file": "src/users/users.service.ts",
+      "type": "reduce-coupling",
+      "priority": "Low",
+      "reason": "Unused export candidate: UsersService (class)"
+    }
+  ],
+  "config": {
+    "project": {
+      "name": "nestjs-project",
+      "framework": "nestjs",
+      "sourceRoot": "src",
+      "architecture": "layered"
+    },
+    "spec": {
+      "enabled": true,
+      "file": "./domain.spec.yaml"
+    },
+    "scan": {
+      "include": [
+        "src/**/*.ts"
+      ],
+      "exclude": [
+        "**/*.spec.ts",
+        "**/*.test.ts",
+        "**/*.module.ts",
+        "**/node_modules/**",
+        "**/dist/**"
+      ]
+    },
+    "architecture": {
+      "layers": {
+        "controller": [
+          "*.controller.ts"
+        ],
+        "service": [
+          "*.service.ts"
+        ],
+        "repository": [
+          "*.repository.ts",
+          "*/repositories/*.ts"
+        ],
+        "dto": [
+          "*.dto.ts"
+        ],
+        "entity": [
+          "*.entity.ts"
+        ],
+        "guard": [
+          "*.guard.ts"
+        ],
+        "interceptor": [
+          "*.interceptor.ts"
+        ],
+        "decorator": [
+          "*.decorator.ts"
+        ],
+        "pipe": [
+          "*.pipe.ts"
+        ],
+        "domain": [
+          "*/domain/**/*.ts"
+        ],
+        "infrastructure": [
+          "*/infrastructure/**/*.ts"
+        ]
+      },
+      "rules": [
+        {
+          "from": "controller",
+          "disallow": [
+            "repository"
+          ]
+        },
+        {
+          "from": "domain",
+          "disallow": [
+            "infrastructure"
+          ]
+        }
+      ]
+    },
+    "thresholds": {
+      "cyclomaticComplexity": 10,
+      "cognitiveComplexity": 15,
+      "fileLength": 300,
+      "functionLength": 50,
+      "duplicationPercent": 5,
+      "fanOut": 12,
+      "maintainabilityIndex": 65,
+      "packageInstabilityThreshold": 0.8,
+      "packageEfferentCouplingThreshold": 2
+    },
+    "scoring": {
+      "complexityWeight": 0.25,
+      "maintainabilityWeight": 0.2,
+      "couplingWeight": 0.2,
+      "architectureWeight": 0.2,
+      "testabilityWeight": 0.15
+    },
+    "reports": {
+      "outputDir": "./reports/code-health",
+      "formats": [
+        "json",
+        "markdown"
+      ]
+    }
+  }
+}

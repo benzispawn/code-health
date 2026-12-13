@@ -1,6 +1,13 @@
 import { measuredOrUnknown } from '../../../../contracts/measured';
-import type { MetricDefinition } from '../types';
-import { fileMetric, plainMetric, type InputNeeds } from './define';
+import type { FileAnalysis } from '../../../../shared/types/project-health';
+import { calculateCrapScore } from '../../testability/crap-score.metric';
+import { calculateEffectiveCoverage } from '../../testability/effective-coverage.metric';
+import type {
+  MetricCollectContext,
+  MetricDefinition,
+  MetricPatches,
+} from '../types';
+import { fileMetric, patchEach, plainMetric } from './define';
 
 type OptionalKey = 'lineCoverage' | 'branchCoverage' | 'crapScore';
 
@@ -8,10 +15,19 @@ function coverageMetric(
   key: OptionalKey,
   descriptor: Pick<
     MetricDefinition,
-    'id' | 'name' | 'description' | 'classification' | 'limitations'
+    | 'id'
+    | 'name'
+    | 'description'
+    | 'classification'
+    | 'limitations'
+    | 'needsWholeProject'
   > &
-    Partial<Pick<MetricDefinition, 'reference' | 'range'>> &
-    Pick<InputNeeds, 'independentOfSource'>,
+    Partial<
+      Pick<
+        MetricDefinition,
+        'reference' | 'range' | 'requires' | 'needsSource' | 'collect'
+      >
+    >,
 ): MetricDefinition {
   return fileMetric(
     { range: { min: 0, max: 100 }, ...descriptor },
@@ -19,11 +35,48 @@ function coverageMetric(
   );
 }
 
+function collectLineCoverage(
+  files: FileAnalysis[],
+  { coverage }: MetricCollectContext,
+): MetricPatches {
+  return patchEach(files, (file) => {
+    const lineCoverage = coverage.get(file.path)?.lineCoverage;
+    // `coverage` is the legacy alias of line coverage.
+    return { coverage: lineCoverage, lineCoverage };
+  });
+}
+
+function collectBranchCoverage(
+  files: FileAnalysis[],
+  { coverage }: MetricCollectContext,
+): MetricPatches {
+  return patchEach(files, (file) => ({
+    branchCoverage: coverage.get(file.path)?.branchCoverage,
+  }));
+}
+
+function collectCrapScore(
+  files: FileAnalysis[],
+  { config }: MetricCollectContext,
+): MetricPatches {
+  return patchEach(files, (file) => ({
+    crapScore: calculateCrapScore({
+      complexity: Math.max(
+        file.metrics.cyclomaticComplexity,
+        file.metrics.cognitiveComplexity,
+      ),
+      coveragePercent: calculateEffectiveCoverage(file, config),
+    }),
+  }));
+}
+
 export function qualityDefinitions(): MetricDefinition[] {
   return [
     coverageMetric('lineCoverage', {
       id: 'coverage.line',
-      independentOfSource: true,
+      needsWholeProject: false,
+      needsSource: false,
+      collect: collectLineCoverage,
       name: 'Line coverage',
       description: 'Percentage of lines executed by tests.',
       classification: 'tool-convention',
@@ -32,7 +85,9 @@ export function qualityDefinitions(): MetricDefinition[] {
     }),
     coverageMetric('branchCoverage', {
       id: 'coverage.branch',
-      independentOfSource: true,
+      needsWholeProject: false,
+      needsSource: false,
+      collect: collectBranchCoverage,
       name: 'Branch coverage',
       description: 'Percentage of branches executed by tests.',
       classification: 'tool-convention',
@@ -41,6 +96,14 @@ export function qualityDefinitions(): MetricDefinition[] {
     }),
     coverageMetric('crapScore', {
       id: 'testability.crap',
+      needsWholeProject: false,
+      requires: [
+        'complexity.cyclomatic',
+        'complexity.cognitive',
+        'coverage.line',
+        'coverage.branch',
+      ],
+      collect: collectCrapScore,
       name: 'CRAP score',
       description: 'Change risk from complexity combined with test coverage.',
       classification: 'tool-convention',
@@ -50,6 +113,7 @@ export function qualityDefinitions(): MetricDefinition[] {
     }),
     plainMetric('controllerCount', {
       id: 'nestjs.controller-count',
+      needsWholeProject: false,
       name: 'NestJS controller count',
       description: 'Number of classes decorated with @Controller.',
       classification: 'heuristic',
@@ -59,6 +123,7 @@ export function qualityDefinitions(): MetricDefinition[] {
     }),
     plainMetric('endpointCount', {
       id: 'nestjs.endpoint-count',
+      needsWholeProject: false,
       name: 'NestJS endpoint count',
       description: 'Number of HTTP route handler decorators.',
       classification: 'heuristic',

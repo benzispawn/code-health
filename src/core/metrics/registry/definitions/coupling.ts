@@ -3,15 +3,35 @@ import {
   notApplicable,
   unknown,
 } from '../../../../contracts/measured';
-import type { MetricDefinition } from '../types';
-import { fileMetric, plainMetric } from './define';
+import {
+  buildDependencyGraph,
+  calculateDependencyDepths,
+} from '../../../architecture/dependency-graph';
+import type { FileAnalysis } from '../../../../shared/types/project-health';
+import { applyFanIn } from '../../coupling/fan-in.metric';
+import type { MetricDefinition, MetricPatches } from '../types';
+import { fileMetric, patchEach, plainMetric } from './define';
+
+function collectFanIn(files: FileAnalysis[]): MetricPatches {
+  return patchEach(applyFanIn(files), ({ metrics }) => ({
+    fanIn: metrics.fanIn,
+  }));
+}
+
+function collectDependencyDepth(files: FileAnalysis[]): MetricPatches {
+  const depths = calculateDependencyDepths(buildDependencyGraph(files));
+  return patchEach(files, (file) => ({
+    dependencyDepth: depths.get(file.path) ?? 0,
+  }));
+}
 
 export function couplingDefinitions(): MetricDefinition[] {
   return [
     plainMetric('fanIn', {
       id: 'coupling.fan-in',
-      independentOfSource: true,
+      needsSource: false,
       needsWholeProject: true,
+      collect: collectFanIn,
       name: 'Fan-in',
       description:
         'Number of import statements elsewhere that resolve to this file.',
@@ -33,6 +53,7 @@ export function couplingDefinitions(): MetricDefinition[] {
     plainMetric('dependencyDepth', {
       id: 'coupling.dependency-depth',
       needsWholeProject: true,
+      collect: collectDependencyDepth,
       name: 'Dependency depth',
       description: 'Longest import chain starting at this file.',
       classification: 'heuristic',
@@ -43,6 +64,7 @@ export function couplingDefinitions(): MetricDefinition[] {
     fileMetric(
       {
         id: 'cohesion.lcom-hs.average',
+        needsWholeProject: false,
         name: 'Average LCOM-HS',
         description: 'Mean LCOM-HS over the classes in the file.',
         classification: 'published-metric',
@@ -64,11 +86,14 @@ export function couplingDefinitions(): MetricDefinition[] {
     fileMetric(
       {
         id: 'history.churn',
+        needsWholeProject: false,
         name: 'Churn',
         description: 'Number of commits touching the file in the git window.',
         classification: 'tool-convention',
         range: { min: 0 },
-        independentOfSource: true,
+        needsSource: false,
+        collect: (files, { churn }) =>
+          patchEach(files, (file) => ({ churn: churn.get(file.path) ?? 0 })),
         limitations:
           'Counts .ts file touches over the last 90 days of git history (fixed window); unknown when git is unavailable, 0 when git works but the file has no commits in the window.',
       },
