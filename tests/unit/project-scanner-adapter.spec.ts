@@ -18,6 +18,7 @@ describe('scanProject and the TypeScript adapter', () => {
         project: createTsMorphProject(cwd, files),
         parse: (filePath) => ({
           path: relativePosix(cwd, filePath),
+          language: 'typescript',
           functions: [],
           classes: [],
           imports: [],

@@ -51,6 +51,7 @@ export function parseTypeScriptFile(
 
   return {
     path: relativePosix(cwd, filePath),
+    language: 'typescript',
     imports: extractImports(cwd, sourceFile, allFiles),
     classes: extractClasses(sourceFile),
     functions: extractFunctions(sourceFile),

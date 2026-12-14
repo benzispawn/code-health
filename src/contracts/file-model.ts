@@ -30,6 +30,8 @@ export type ImportModel = ImportAnalysis;
 export interface FileModel {
   /** Repository-relative POSIX path. */
   path: string;
+  /** Source language, for example `typescript`; set by the adapter. */
+  language: string;
   functions: FunctionModel[];
   classes: ClassModel[];
   imports: ImportModel[];

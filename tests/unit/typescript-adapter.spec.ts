@@ -83,6 +83,7 @@ describe('typescriptAdapter', () => {
     expect(parseError).toBeFalsy();
     expect(model).toEqual({
       path: 'src/billing/billing.service.ts',
+      language: 'typescript',
       functions: [
         {
           name: 'constructor',

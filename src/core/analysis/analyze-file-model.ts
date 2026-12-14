@@ -3,6 +3,7 @@ import type {
   FileModel,
   FunctionModel,
 } from '../../contracts/file-model';
+import type { FrameworkFacts } from '../../contracts/framework-extension';
 import type { CodeHealthConfig } from '../../shared/types/config';
 import type {
   ClassAnalysis,
@@ -13,23 +14,13 @@ import type {
 } from '../../shared/types/project-health';
 import { detectDomain } from '../architecture/domain-boundary-rules';
 import { detectLayer } from '../architecture/layer-rules';
+import { nestjsExtension } from '../frameworks/nestjs/nestjs-extension';
 import { calculateCognitiveComplexity } from '../metrics/complexity/cognitive.metric';
 import { calculateCyclomaticComplexity } from '../metrics/complexity/cyclomatic.metric';
 import { estimateNPathComplexity } from '../metrics/complexity/npath.metric';
 import { calculateFanOut } from '../metrics/coupling/fan-out.metric';
 import { calculateLcomHs } from '../metrics/design/lcom-hs.metric';
 import { calculateMaintainabilityIndex } from '../metrics/maintainability/maintainability-index.metric';
-
-const HTTP_ROUTE_DECORATORS = new Set([
-  'Get',
-  'Post',
-  'Put',
-  'Patch',
-  'Delete',
-  'Options',
-  'Head',
-  'All',
-]);
 
 export function analyzeFileModel(
   model: FileModel,
@@ -101,6 +92,7 @@ function calculateFileMetrics(
   classes: ClassAnalysis[],
 ): FileMetrics {
   const { loc, physicalLoc, commentLines } = model;
+  const framework = analyzeFramework(model);
   const cyclomaticComplexity = sum(
     functions.map((item) => item.cyclomaticComplexity),
   );
@@ -122,8 +114,8 @@ function calculateFileMetrics(
     duplicationPercent: 0,
     dependencyDepth: 0,
     publicExportCount: model.publicExportCount,
-    controllerCount: countControllers(classes),
-    endpointCount: countEndpoints(functions),
+    controllerCount: framework.controllerCount,
+    endpointCount: framework.endpointCount,
     fanIn: 0,
     fanOut: calculateFanOut(model.imports),
     averageLcomHs: averageLcomHs(classes),
@@ -137,15 +129,12 @@ function calculateFileMetrics(
   };
 }
 
-function countControllers(classes: ClassAnalysis[]): number {
-  return classes.filter((item) => item.decorators.includes('Controller'))
-    .length;
-}
+function analyzeFramework(model: FileModel): FrameworkFacts {
+  if (!nestjsExtension.languages.includes(model.language)) {
+    return { controllerCount: 0, endpointCount: 0 };
+  }
 
-function countEndpoints(functions: FunctionAnalysis[]): number {
-  return functions.filter((item) =>
-    item.decorators.some((decorator) => HTTP_ROUTE_DECORATORS.has(decorator)),
-  ).length;
+  return nestjsExtension.analyze(model);
 }
 
 function averageLcomHs(classes: ClassAnalysis[]): number | undefined {

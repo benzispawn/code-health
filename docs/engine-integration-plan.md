@@ -153,7 +153,7 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 
 - [x] define `FileModel` and `LanguageAdapter`
 - [x] TypeScript adapter wrapping ts-morph
-- [ ] NestJS framework extension (decorators, controllers, endpoints)
+- [x] NestJS framework extension (decorators, controllers, endpoints)
 - [ ] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
 - [ ] Tree-sitter adapters: Python, Go, Rust, Java (in that order)
 - [ ] file discovery and churn driven by registered adapter extensions
@@ -162,10 +162,18 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 Deferred from 3a:
 
 - JSON Schema for the file model is not published; the contract is TypeScript types only (`src/contracts/file-model.ts`).
-- The model has no `contentHash`, `language` or file-level `annotations` yet, and the adapter declares no `capabilities`. Functions carry source text for the text-based complexity metrics until 3c.
+- The model has no `contentHash` or file-level `annotations` yet, and the adapter declares no `capabilities`. Functions carry source text for the text-based complexity metrics until 3c.
 - `load` and `parse` are synchronous and differ from the `parse(file)` draft below. `web-tree-sitter` loads grammars asynchronously, so this has to be settled before 3d.
 - The model assumes methods sit inside their class and each import resolves to one file, which does not fit Go or Rust (settle in 3d).
-- Unused-export analysis still reads the ts-morph `Project` directly, and NestJS decorator counting lives in the file analysis until 3b.
+- Unused-export analysis still reads the ts-morph `Project` directly.
+
+Deferred from 3b:
+
+- Framework extensions read the decorator names already on classes and functions; the model's file-level `annotations` (see the draft below) are not added.
+- `analyzeFileModel` calls the NestJS extension directly: there is no extension registry, and `project.framework` does not select or disable it.
+- For a language the extension does not list, `controllerCount` and `endpointCount` are 0, not `not-applicable`, because `FileMetrics` holds plain numbers. No adapter produces such a model yet; settle before 3d.
+- Both counts are still fields of `FileMetrics` and the summary, read by scoring and reporters.
+- Unused-export analysis keeps its own list of NestJS decorators (`src/core/dead-code/unused-exports.ts`).
 
 Tests: per-language fixtures with hand-counted values; property tests (cyclomatic >= 1, adding a branch never lowers it); optional-chaining regression fixture.
 

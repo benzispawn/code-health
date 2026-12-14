@@ -34,8 +34,8 @@ module.exports = {
       name: 'language-neutral-without-ts-morph',
       severity: 'error',
       comment:
-        'Analysis, metrics and contracts read the file model; only language adapters may know the parser.',
-      from: { path: '^src/(core/analysis|core/metrics|contracts)/' },
+        'Analysis, metrics, framework extensions and contracts read the file model; only language adapters may know the parser.',
+      from: { path: '^src/(core/analysis|core/frameworks|core/metrics|contracts)/' },
       to: { path: 'node_modules/(ts-morph|@ts-morph)/|^src/core/adapters/' }
     },
     {

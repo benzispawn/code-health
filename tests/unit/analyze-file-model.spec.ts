@@ -21,6 +21,7 @@ const CREATE = ['create(x?: string) {', '  return x || this.b;', '}'].join(
 function controllerModel(): FileModel {
   return {
     path: 'src/billing/billing.controller.ts',
+    language: 'typescript',
     functions: [
       {
         name: 'constructor',
@@ -213,6 +214,7 @@ describe('analyzeFileModel', () => {
     const analysis = analyzeFileModel(
       {
         path: 'src/broken.ts',
+        language: 'typescript',
         functions: [],
         classes: [],
         imports: [],
@@ -236,6 +238,7 @@ describe('analyzeFileModel', () => {
 
 const emptyModel: FileModel = {
   path: 'src/a.ts',
+  language: 'typescript',
   functions: [],
   classes: [],
   imports: [],
@@ -300,5 +303,27 @@ describe('analyzeFileModel decorators and cohesion', () => {
       methodFieldIntersections: 0,
       lcomHs: undefined,
     });
+  });
+});
+
+describe('analyzeFileModel framework extensions', () => {
+  it('counts no NestJS controllers or endpoints for a java model', () => {
+    const { metrics } = analyzeFileModel(
+      { ...controllerModel(), language: 'java' },
+      DEFAULT_CONFIG,
+    );
+
+    expect([metrics.controllerCount, metrics.endpointCount]).toEqual([0, 0]);
+  });
+
+  it('counts them for typescript when the framework is not nestjs', () => {
+    const config = {
+      ...DEFAULT_CONFIG,
+      project: { ...DEFAULT_CONFIG.project, framework: 'typescript' as const },
+    };
+
+    const { metrics } = analyzeFileModel(controllerModel(), config);
+
+    expect([metrics.controllerCount, metrics.endpointCount]).toEqual([1, 2]);
   });
 });
