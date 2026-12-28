@@ -15,6 +15,9 @@ const EXPECTED_IDS = [
   'complexity.cognitive',
   'complexity.npath',
   'maintainability.index',
+  'halstead.volume',
+  'halstead.difficulty',
+  'halstead.effort',
   'size.loc.physical',
   'size.loc.logical',
   'size.comment-lines',
@@ -29,6 +32,16 @@ const EXPECTED_IDS = [
   'testability.crap',
   'nestjs.controller-count',
   'nestjs.endpoint-count',
+];
+
+const V2_IDS = [
+  'complexity.cyclomatic',
+  'complexity.cognitive',
+  'complexity.npath',
+  'maintainability.index',
+  'halstead.volume',
+  'halstead.difficulty',
+  'halstead.effort',
 ];
 
 function fileWith(metrics: Partial<FileMetrics>): FileAnalysis {
@@ -75,12 +88,14 @@ function compute(
 }
 
 describe('defaultMetricRegistry', () => {
-  it("registers the 18 file metrics in today's order, legacy-1, file scope", () => {
+  it('registers the 21 file metrics in order, file scope, formula 2 only for complexity, maintainability and halstead', () => {
     const registry = defaultMetricRegistry();
     expect(registry).toBeInstanceOf(MetricRegistry);
     expect(registry.all().map((d) => d.id)).toEqual(EXPECTED_IDS);
     for (const definition of registry.all()) {
-      expect(definition.formulaVersion).toBe('legacy-1');
+      expect(definition.formulaVersion).toBe(
+        V2_IDS.includes(definition.id) ? '2' : 'legacy-1',
+      );
       expect(definition.scope).toBe('file');
     }
   });
@@ -117,16 +132,6 @@ describe('defaultMetricRegistry', () => {
     expect(definition?.reference?.year).toBe(year);
   });
 
-  it.each([
-    'complexity.cyclomatic',
-    'complexity.cognitive',
-    'complexity.npath',
-  ])('states that %s is text or keyword based', (id) => {
-    expect(defaultMetricRegistry().get(id)?.limitations).toMatch(
-      /text|keyword/i,
-    );
-  });
-
   it('classifies testability.crap as an uncited tool-convention mentioning Crap4j', () => {
     const definition = defaultMetricRegistry().get('testability.crap');
     expect(definition?.classification).toBe('tool-convention');
@@ -143,10 +148,11 @@ describe('defaultMetricRegistry', () => {
     expect(defaultMetricRegistry().get(id)?.limitations).toMatch(pattern);
   });
 
-  it('documents the NPath decision cap of 10', () => {
-    expect(
-      defaultMetricRegistry().get('complexity.npath')?.limitations,
-    ).toMatch(/capped at 10/i);
+  it('states that NPath has no cap and no longer mentions the old cap of 10', () => {
+    const limitations =
+      defaultMetricRegistry().get('complexity.npath')?.limitations;
+    expect(limitations).toMatch(/no cap/i);
+    expect(limitations).not.toMatch(/capped at 10/i);
   });
 
   it('cites the Coleman 1994 title and credits Oman and Hagemeister 1992 for the index', () => {
@@ -267,7 +273,7 @@ describe('defaultMetricRegistry input needs and collectors', () => {
     'coupling.dependency-depth',
   ];
 
-  it('declares needsSource and needsWholeProject for all 18 metrics', () => {
+  it('declares needsSource and needsWholeProject for all 21 metrics', () => {
     expect(
       defaultMetricRegistry()
         .all()

@@ -3,6 +3,8 @@ import type {
   DomainAnalysis,
   ProjectHealthReport,
 } from '../../shared/types/project-health';
+import { typescriptAdapter } from '../adapters/typescript/typescript-adapter';
+import { analyzeFileModel } from '../analysis/analyze-file-model';
 import { validateArchitecture } from '../architecture/architecture-validator';
 import { analyzeUnusedExports } from '../dead-code/unused-exports';
 import { buildPackageDependencyGraph } from '../architecture/dependency-graph';
@@ -19,8 +21,6 @@ import {
 import { createRefactorRecommendations } from '../scoring/refactor-priority-calculator';
 import { findSourceFiles } from './file-scanner';
 import { readDuplication, readGitHistory } from './signal-inputs';
-import { scanFileWithTsMorph } from './ts-morph-file-scanner';
-import { createTsMorphProject } from './ts-morph-project';
 
 export interface ScanProjectOptions {
   cwd: string;
@@ -40,15 +40,12 @@ export function scanProject(options: ScanProjectOptions): ProjectHealthReport {
     options.config,
     options.domain,
   );
-  const project = createTsMorphProject(options.cwd, sourceFiles);
+  const sources = typescriptAdapter.load({
+    cwd: options.cwd,
+    files: sourceFiles,
+  });
   const scannedFiles = sourceFiles.map((filePath) =>
-    scanFileWithTsMorph(
-      options.cwd,
-      filePath,
-      sourceFiles,
-      options.config,
-      project,
-    ),
+    analyzeFileModel(sources.parse(filePath), options.config),
   );
   const history = readGitHistory(
     options.cwd,
@@ -75,7 +72,11 @@ export function scanProject(options: ScanProjectOptions): ProjectHealthReport {
       options.config.architecture.packageGroups,
     ),
   );
-  const unusedExports = analyzeUnusedExports(project, sourceFiles, options.cwd);
+  const unusedExports = analyzeUnusedExports(
+    sources.project,
+    sourceFiles,
+    options.cwd,
+  );
   const hotspots = calculateHotspots(scoredFiles, architecture);
   const recommendations = createRefactorRecommendations(
     scoredFiles,

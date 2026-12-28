@@ -125,6 +125,8 @@ Each file also receives a score. File scores consider:
 - maintainability index
 - duplication percent
 
+The complexity thresholds (cyclomatic, cognitive) and the maintainability index threshold are compared with whole-file values: the complexity values are sums over the file's top-level functions, and the index uses the file's Halstead totals. Since 0.4.0 these values come from the file model, so scores can differ from earlier versions; see [Counting Rules](counting-rules.md).
+
 Use file scores to find concrete places to inspect after reading the project summary.
 
 ## Risk Signal Ratings

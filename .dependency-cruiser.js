@@ -31,6 +31,14 @@ module.exports = {
       to: { path: '^src/core/scanner/' }
     },
     {
+      name: 'language-neutral-without-ts-morph',
+      severity: 'error',
+      comment:
+        'Analysis, metrics, framework extensions and contracts read the file model; only language adapters may know the parser.',
+      from: { path: '^src/(core/analysis|core/frameworks|core/metrics|contracts)/' },
+      to: { path: 'node_modules/(ts-morph|@ts-morph)/|^src/core/adapters/' }
+    },
+    {
       name: 'only-entrypoint-imports-index',
       severity: 'error',
       comment: 'src/index.ts is the public entrypoint; nothing inside src imports it.',
@@ -254,7 +262,7 @@ module.exports = {
     // Which modules to exclude
     exclude : {
       // path: an array of regular expressions in strings to match against
-      path: ['dist', 'node_modules', 'coverage'],
+      path: ['^(dist|coverage)/'],
     },
 
     // Which modules to exclusively include (array of regular expressions in strings)

@@ -138,8 +138,13 @@ stable contract for other tools. The existing `json` format is unchanged.
 - Everything except the `run` block is identical for the same commit, config
   and engine version, assuming a clean working tree. Git history is measured
   over the 90 days before the HEAD commit date.
-- `metrics[].formulaVersion` is `legacy-1` until the metrics are rewritten on
-  the language-neutral model.
+- `metrics[].formulaVersion` is `2` for cyclomatic, cognitive and NPath
+  complexity, the maintainability index and the three `halstead.*` metrics
+  (volume, difficulty, effort), which are computed from the language-neutral
+  file model by [the counting rules](counting-rules.md). All other metrics stay
+  `legacy-1`. Legacy `json` file metrics gain `halsteadVolume`,
+  `halsteadDifficulty` and `halsteadEffort` per file, and its complexity and
+  maintainability numbers change in 0.4.0.
 - Findings carry `ruleId`, `fingerprint` and a path. Line ranges appear only
   when the analyzer recorded them; none do yet.
 

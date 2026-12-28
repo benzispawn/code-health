@@ -12,7 +12,7 @@ Status tracker and design for turning code-health into the rules-and-metrics sta
 | 0     | Housekeeping                        | Done                | 0.2.x   | None                                                |
 | 1     | Versioned, reproducible output      | Done (see deferred) | 0.3.0   | New `json-v1` and `sarif` formats; `json` unchanged |
 | 2     | Metric registry                     | In progress         | 0.3.x   | None                                                |
-| 3     | Language-neutral model and adapters | Not started         | 0.4.0   | Metric values change                                |
+| 3     | Language-neutral model and adapters | In progress         | 0.4.0   | Metric values change                                |
 | 4     | Graph and inventory inputs          | Not started         | 0.4.x   | New optional flag                                   |
 | 5     | Base-vs-head and incremental runs   | Not started         | 0.5.0   | New command                                         |
 
@@ -135,20 +135,52 @@ Acceptance: adding a metric touches only its module and tests; report values ide
 
 Deferred:
 
-- Per-file source metrics are still computed by the ts-morph scanner, not by the registry (Phase 3 file model).
+- Per-file source metrics are still computed by the file analysis (`src/core/analysis/`), not by the registry.
 - A metric that needs a new value or input also changes `FileMetrics` or `MetricCollectContext`, so "adding a metric touches only its module and tests" holds only for metrics built from existing fields and inputs.
 
 Note: value-affecting metric work (keyword counts, MI volume stand-in) stays in Phase 3; the catalog documents these limitations honestly.
 
 ### Phase 3: Language-Neutral Model And Adapters
 
-- [ ] define `FileModel` and `LanguageAdapter`
-- [ ] TypeScript adapter wrapping ts-morph
-- [ ] NestJS framework extension (decorators, controllers, endpoints)
-- [ ] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
+Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes them and ships as 0.4.0.
+
+- 3a: `FileModel`, `LanguageAdapter` and the TypeScript adapter
+- 3b: NestJS framework extension
+- 3c: complexity, Halstead and MI computed from the model, by [the counting rules](counting-rules.md) (done: 3c-1 facts and formulas; 3c-2 reports use them, formula version `2`, shipped as 0.4.0)
+- 3d: Tree-sitter adapters (adds dependencies)
+- 3e: file discovery and churn by adapter extensions
+- 3f: no numbers from partial input
+
+- [x] define `FileModel` and `LanguageAdapter`
+- [x] TypeScript adapter wrapping ts-morph
+- [x] NestJS framework extension (decorators, controllers, endpoints)
+- [x] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
 - [ ] Tree-sitter adapters: Python, Go, Rust, Java (in that order)
 - [ ] file discovery and churn driven by registered adapter extensions
 - [ ] summary values, findings and legacy `json` numbers no longer computed from broken or domain-limited input, including healthy files that relate to a broken file (deferred from Phase 1; legacy `json` changes need their own decision)
+
+Deferred from 3a:
+
+- JSON Schema for the file model is not published; the contract is TypeScript types only (`src/contracts/file-model.ts`).
+- The model has no `contentHash` or file-level `annotations` yet, and the adapter declares no `capabilities`. Functions still carry source text, which no metric reads since 3c-2; removing the field is deferred.
+- `load` and `parse` are synchronous and differ from the `parse(file)` draft below. `web-tree-sitter` loads grammars asynchronously, so this has to be settled before 3d.
+- The model assumes methods sit inside their class and each import resolves to one file, which does not fit Go or Rust (settle in 3d).
+- Unused-export analysis still reads the ts-morph `Project` directly.
+
+Deferred from 3b:
+
+- Framework extensions read the decorator names already on classes and functions; the model's file-level `annotations` (see the draft below) are not added.
+- `analyzeFileModel` calls the NestJS extension directly: there is no extension registry, and `project.framework` does not select or disable it.
+- For a language the extension does not list, `controllerCount` and `endpointCount` are 0, not `not-applicable`, because `FileMetrics` holds plain numbers. No adapter produces such a model yet; settle before 3d.
+- Both counts are still fields of `FileMetrics` and the summary, read by scoring and reporters.
+- Unused-export analysis keeps its own list of NestJS decorators (`src/core/dead-code/unused-exports.ts`).
+
+Deferred from 3c:
+
+- Indirect recursion is not detected (needs a call graph).
+- Per-function values come from the enclosing top-level unit, so a nested function reports its parent's values; a function with no unit (no body) reports cyclomatic 1, cognitive 0, NPath 1.
+- Complexity thresholds still compare against whole-file sums; no per-function thresholds yet.
+- Legacy `json` complexity and maintainability numbers changed in 0.4.0 without a separate opt-in.
 
 Tests: per-language fixtures with hand-counted values; property tests (cyclomatic >= 1, adding a branch never lowers it); optional-chaining regression fixture.
 
@@ -171,7 +203,7 @@ Acceptance: a PR touching 5 files in a 1,000-file fixture re-parses only those f
 
 ## Contracts (Drafts)
 
-Settled in Phase 1 (report, finding, measured value) and Phase 3 (adapter, file model). Published as JSON Schema from `src/contracts/`.
+Settled in Phase 1 (report, finding, measured value) and Phase 3 (adapter, file model). Published as JSON Schema from `src/contracts/` (not yet for the adapter and file model; `src/contracts/file-model.ts` is authoritative for those).
 
 ```ts
 type Measured<T> =

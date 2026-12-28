@@ -113,6 +113,9 @@ export interface FileMetrics {
   cyclomaticComplexity: number;
   cognitiveComplexity: number;
   npathComplexity: number;
+  halsteadVolume: number;
+  halsteadDifficulty: number;
+  halsteadEffort: number;
   physicalLoc: number;
   logicalLoc: number;
   commentLines: number;

@@ -1,17 +1,13 @@
 export function calculateMaintainabilityIndex(input: {
-  loc: number;
+  volume: number;
   cyclomaticComplexity: number;
-  functionCount: number;
+  codeLines: number;
 }): number {
-  const volumeProxy = Math.max(
-    1,
-    input.loc * Math.log2(Math.max(2, input.functionCount + 1)),
-  );
   const raw =
     171 -
-    5.2 * Math.log(volumeProxy) -
+    5.2 * Math.log(Math.max(1, input.volume)) -
     0.23 * input.cyclomaticComplexity -
-    16.2 * Math.log(Math.max(1, input.loc));
+    16.2 * Math.log(Math.max(1, input.codeLines));
   return clamp(Math.round((raw * 100) / 171), 0, 100);
 }
 

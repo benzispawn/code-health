@@ -36,6 +36,34 @@ This repo does not use product feature specs like the comparison project. This m
 - Supporting docs:
   - `docs/architecture-rules.md`
 
+### Language Adapters
+- Source:
+  - `src/contracts/file-model.ts`
+  - `src/core/adapters/**`
+- Tests:
+  - `tests/unit/typescript-adapter.spec.ts`
+  - `tests/unit/ts-morph-scanner.spec.ts`
+- Supporting docs:
+  - `docs/engine-integration-plan.md` (Phase 3)
+
+### File Model Analysis
+- Source:
+  - `src/core/analysis/**`
+- Tests:
+  - `tests/unit/analyze-file-model.spec.ts`
+- Supporting docs:
+  - `docs/metrics.md`
+
+### Framework Extensions
+- Source:
+  - `src/contracts/framework-extension.ts`
+  - `src/core/frameworks/**`
+- Tests:
+  - `tests/unit/nestjs-extension.spec.ts`
+  - `tests/unit/analyze-file-model.spec.ts`
+- Supporting docs:
+  - `docs/engine-integration-plan.md` (Phase 3)
+
 ### Spec Compliance
 - Source:
   - `src/core/spec/**`
