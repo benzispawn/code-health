@@ -146,7 +146,7 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 
 - 3a: `FileModel`, `LanguageAdapter` and the TypeScript adapter
 - 3b: NestJS framework extension
-- 3c: complexity, Halstead and MI computed from the model, by [the counting rules](counting-rules.md) (3c-1 facts and formulas, done; 3c-2 reports use them)
+- 3c: complexity, Halstead and MI computed from the model, by [the counting rules](counting-rules.md) (done: 3c-1 facts and formulas; 3c-2 reports use them, formula version `2`, shipped as 0.4.0)
 - 3d: Tree-sitter adapters (adds dependencies)
 - 3e: file discovery and churn by adapter extensions
 - 3f: no numbers from partial input
@@ -154,7 +154,7 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 - [x] define `FileModel` and `LanguageAdapter`
 - [x] TypeScript adapter wrapping ts-morph
 - [x] NestJS framework extension (decorators, controllers, endpoints)
-- [ ] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
+- [x] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
 - [ ] Tree-sitter adapters: Python, Go, Rust, Java (in that order)
 - [ ] file discovery and churn driven by registered adapter extensions
 - [ ] summary values, findings and legacy `json` numbers no longer computed from broken or domain-limited input, including healthy files that relate to a broken file (deferred from Phase 1; legacy `json` changes need their own decision)
@@ -162,7 +162,7 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 Deferred from 3a:
 
 - JSON Schema for the file model is not published; the contract is TypeScript types only (`src/contracts/file-model.ts`).
-- The model has no `contentHash` or file-level `annotations` yet, and the adapter declares no `capabilities`. Functions carry source text for the text-based complexity metrics until 3c.
+- The model has no `contentHash` or file-level `annotations` yet, and the adapter declares no `capabilities`. Functions still carry source text, which no metric reads since 3c-2; removing the field is deferred.
 - `load` and `parse` are synchronous and differ from the `parse(file)` draft below. `web-tree-sitter` loads grammars asynchronously, so this has to be settled before 3d.
 - The model assumes methods sit inside their class and each import resolves to one file, which does not fit Go or Rust (settle in 3d).
 - Unused-export analysis still reads the ts-morph `Project` directly.
@@ -174,6 +174,13 @@ Deferred from 3b:
 - For a language the extension does not list, `controllerCount` and `endpointCount` are 0, not `not-applicable`, because `FileMetrics` holds plain numbers. No adapter produces such a model yet; settle before 3d.
 - Both counts are still fields of `FileMetrics` and the summary, read by scoring and reporters.
 - Unused-export analysis keeps its own list of NestJS decorators (`src/core/dead-code/unused-exports.ts`).
+
+Deferred from 3c:
+
+- Indirect recursion is not detected (needs a call graph).
+- Per-function values come from the enclosing top-level unit, so a nested function reports its parent's values; a function with no unit (no body) reports cyclomatic 1, cognitive 0, NPath 1.
+- Complexity thresholds still compare against whole-file sums; no per-function thresholds yet.
+- Legacy `json` complexity and maintainability numbers changed in 0.4.0 without a separate opt-in.
 
 Tests: per-language fixtures with hand-counted values; property tests (cyclomatic >= 1, adding a branch never lowers it); optional-chaining regression fixture.
 

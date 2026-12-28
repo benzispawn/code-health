@@ -1,17 +1,18 @@
 import type { MetricDefinition } from '../types';
-import { plainMetric } from './define';
+import { FORMULA_VERSION, plainMetric } from './define';
 
-const TEXT_BASED =
-  'Computed per function from its source text (keyword matching, not an AST walk) and summed per file, so words in comments and strings are counted and a file without functions scores 0.';
+const MODEL_BASED =
+  'Computed from the language-neutral file model, so words in comments and strings never count. Nested functions fold into the enclosing unit, and each top-level unit is summed per file; a file without functions scores 0.';
 
 export function complexityDefinitions(): MetricDefinition[] {
   return [
     plainMetric('cyclomaticComplexity', {
       id: 'complexity.cyclomatic',
+      formulaVersion: FORMULA_VERSION,
       needsWholeProject: false,
       name: 'Cyclomatic complexity',
       description:
-        'Number of linearly independent paths, approximated from branching keywords and summed over the functions of the file.',
+        'Number of linearly independent paths, counted from the decision points of the file model and summed over the functions of the file.',
       classification: 'published-metric',
       reference: {
         author: 'McCabe',
@@ -19,10 +20,11 @@ export function complexityDefinitions(): MetricDefinition[] {
         year: 1976,
       },
       range: { min: 0 },
-      limitations: `${TEXT_BASED} Counts if, for, while, case, catch, &&, || and every ?, including ?. and ?? and optional types, so it can overcount.`,
+      limitations: `${MODEL_BASED} Each decision point and each short-circuit operator adds 1.`,
     }),
     plainMetric('cognitiveComplexity', {
       id: 'complexity.cognitive',
+      formulaVersion: FORMULA_VERSION,
       needsWholeProject: false,
       name: 'Cognitive complexity',
       description:
@@ -34,14 +36,15 @@ export function complexityDefinitions(): MetricDefinition[] {
         year: 2018,
       },
       range: { min: 0 },
-      limitations: `${TEXT_BASED} It is line-based: nesting is tracked by counting lines that end with { or start with }, and && or || add at most 1 per line, so results can differ from the SonarSource specification.`,
+      limitations: `${MODEL_BASED} Nesting is taken from the structure of the model, not from line shapes; results can still differ from the SonarSource specification in edge cases.`,
     }),
     plainMetric('npathComplexity', {
       id: 'complexity.npath',
+      formulaVersion: FORMULA_VERSION,
       needsWholeProject: false,
       name: 'NPath complexity',
       description:
-        'Estimated number of acyclic execution paths, summed over the functions of the file.',
+        'Number of acyclic execution paths, summed over the functions of the file.',
       classification: 'published-metric',
       reference: {
         author: 'Nejmeh',
@@ -50,11 +53,11 @@ export function complexityDefinitions(): MetricDefinition[] {
         year: 1988,
       },
       range: { min: 0 },
-      limitations:
-        'Text-based keyword estimate per function: 2^decisions (if, for, while, case, catch and ?; && and || are not counted), with decisions capped at 10 and the result capped at 1000, then summed per file. Large functions saturate; a file without functions scores 0.',
+      limitations: `${MODEL_BASED} The path count has no cap, so large functions can produce very large values.`,
     }),
     plainMetric('maintainabilityIndex', {
       id: 'maintainability.index',
+      formulaVersion: FORMULA_VERSION,
       needsWholeProject: false,
       name: 'Maintainability index',
       description: 'Composite 0-100 score where higher is easier to maintain.',
@@ -66,7 +69,50 @@ export function complexityDefinitions(): MetricDefinition[] {
       },
       range: { min: 0, max: 100 },
       limitations:
-        'The index originates with Oman and Hagemeister, 1992. Uses a volume stand-in, non-blank lines * log2(functions + 1), instead of Halstead volume, with natural-log terms rescaled to 0-100; the complexity input is the text-based file cyclomatic count.',
+        'The index originates with Oman and Hagemeister, 1992. Uses the real Halstead volume of the whole file (file totals) with the file cyclomatic complexity and lines of code, with natural-log terms rescaled to 0-100. Types and imports are excluded from the Halstead counts.',
+    }),
+    ...halsteadDefinitions(),
+  ];
+}
+
+const HALSTEAD_LIMITATIONS =
+  'Counts operators and operands of the file model; types and imports are excluded. Values are measured per file, and effort is a historical estimate, not a time.';
+
+const HALSTEAD_REFERENCE = {
+  author: 'Halstead',
+  title: 'Elements of Software Science',
+  year: 1977,
+};
+
+function halsteadDefinitions(): MetricDefinition[] {
+  const shared = {
+    formulaVersion: FORMULA_VERSION,
+    needsWholeProject: false,
+    classification: 'published-metric',
+    reference: HALSTEAD_REFERENCE,
+    range: { min: 0 },
+    limitations: HALSTEAD_LIMITATIONS,
+  } as const;
+  return [
+    plainMetric('halsteadVolume', {
+      ...shared,
+      id: 'halstead.volume',
+      name: 'Halstead volume',
+      description:
+        'Program size in bits: length times log2 of the vocabulary of distinct operators and operands.',
+    }),
+    plainMetric('halsteadDifficulty', {
+      ...shared,
+      id: 'halstead.difficulty',
+      name: 'Halstead difficulty',
+      description:
+        'How error-prone the code is to write or read, from distinct operators and operand reuse.',
+    }),
+    plainMetric('halsteadEffort', {
+      ...shared,
+      id: 'halstead.effort',
+      name: 'Halstead effort',
+      description: 'Difficulty times volume, a measure of mental effort.',
     }),
   ];
 }

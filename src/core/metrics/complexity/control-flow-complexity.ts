@@ -1,6 +1,6 @@
 /**
  * Cyclomatic, cognitive and NPath values of one unit, by
- * `docs/counting-rules.md`. Reports do not use them yet.
+ * `docs/counting-rules.md`.
  */
 import type {
   ControlFlowNode,

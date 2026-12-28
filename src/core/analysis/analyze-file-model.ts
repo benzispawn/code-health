@@ -3,6 +3,7 @@ import type {
   FileModel,
   FunctionModel,
 } from '../../contracts/file-model';
+import type { UnitModel } from '../../contracts/control-flow';
 import type { FrameworkFacts } from '../../contracts/framework-extension';
 import type { CodeHealthConfig } from '../../shared/types/config';
 import type {
@@ -15,18 +16,23 @@ import type {
 import { detectDomain } from '../architecture/domain-boundary-rules';
 import { detectLayer } from '../architecture/layer-rules';
 import { nestjsExtension } from '../frameworks/nestjs/nestjs-extension';
-import { calculateCognitiveComplexity } from '../metrics/complexity/cognitive.metric';
-import { calculateCyclomaticComplexity } from '../metrics/complexity/cyclomatic.metric';
-import { estimateNPathComplexity } from '../metrics/complexity/npath.metric';
+import {
+  cognitiveOf,
+  cyclomaticOf,
+  npathOf,
+} from '../metrics/complexity/control-flow-complexity';
 import { calculateFanOut } from '../metrics/coupling/fan-out.metric';
 import { calculateLcomHs } from '../metrics/design/lcom-hs.metric';
+import { halsteadMeasures } from '../metrics/maintainability/halstead.metric';
 import { calculateMaintainabilityIndex } from '../metrics/maintainability/maintainability-index.metric';
 
 export function analyzeFileModel(
   model: FileModel,
   config: CodeHealthConfig,
 ): FileAnalysis {
-  const functions = model.functions.map(analyzeFunction);
+  const functions = model.functions.map((item) =>
+    analyzeFunction(item, model.units),
+  );
   const classes = model.classes.map(analyzeClass);
 
   return {
@@ -38,24 +44,39 @@ export function analyzeFileModel(
     classes,
     imports: model.imports,
     changeCoupling: [],
-    metrics: calculateFileMetrics(model, functions, classes),
+    metrics: calculateFileMetrics(model, classes),
     score: 100,
     ...(model.parseError && { parseError: true }),
   };
 }
 
-function analyzeFunction(model: FunctionModel): FunctionAnalysis {
+function analyzeFunction(
+  model: FunctionModel,
+  units: UnitModel[],
+): FunctionAnalysis {
+  const unit = enclosingUnit(model, units);
   return {
     name: model.name,
     lineStart: model.lineStart,
     lineEnd: model.lineEnd,
     loc: lineSpan(model),
     decorators: model.decorators,
-    cyclomaticComplexity: calculateCyclomaticComplexity(model.source),
-    cognitiveComplexity: calculateCognitiveComplexity(model.source),
-    npathComplexity: estimateNPathComplexity(model.source),
+    cyclomaticComplexity: unit ? cyclomaticOf(unit) : 1,
+    cognitiveComplexity: unit ? cognitiveOf(unit) : 0,
+    npathComplexity: unit ? npathOf(unit) : 1,
     parameterCount: model.parameterCount,
   };
+}
+
+/** The unit whose lines contain the function's lines (units never nest). */
+function enclosingUnit(
+  model: FunctionModel,
+  units: UnitModel[],
+): UnitModel | undefined {
+  return units.find(
+    (unit) =>
+      unit.lineStart <= model.lineStart && unit.lineEnd >= model.lineEnd,
+  );
 }
 
 function analyzeClass(model: ClassModel): ClassAnalysis {
@@ -88,24 +109,25 @@ function analyzeCohesion(model: ClassModel): ClassCohesionAnalysis | undefined {
 
 function calculateFileMetrics(
   model: FileModel,
-  functions: FunctionAnalysis[],
   classes: ClassAnalysis[],
 ): FileMetrics {
-  const { loc, physicalLoc, commentLines } = model;
+  const { physicalLoc, commentLines } = model;
   const framework = analyzeFramework(model);
-  const cyclomaticComplexity = sum(
-    functions.map((item) => item.cyclomaticComplexity),
-  );
+  const cyclomaticComplexity = sum(model.units.map(cyclomaticOf));
+  const halstead = halsteadMeasures(model.halstead);
 
   return {
     maintainabilityIndex: calculateMaintainabilityIndex({
-      loc,
-      cyclomaticComplexity,
-      functionCount: functions.length,
+      volume: halstead.volume,
+      cyclomaticComplexity: model.units.length === 0 ? 1 : cyclomaticComplexity,
+      codeLines: model.codeLines,
     }),
     cyclomaticComplexity,
-    cognitiveComplexity: sum(functions.map((item) => item.cognitiveComplexity)),
-    npathComplexity: sum(functions.map((item) => item.npathComplexity ?? 0)),
+    cognitiveComplexity: sum(model.units.map(cognitiveOf)),
+    npathComplexity: sum(model.units.map(npathOf)),
+    halsteadVolume: halstead.volume,
+    halsteadDifficulty: halstead.difficulty,
+    halsteadEffort: halstead.effort,
     physicalLoc,
     logicalLoc: model.logicalLoc,
     commentLines,

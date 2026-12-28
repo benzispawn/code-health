@@ -1,7 +1,7 @@
 {
   "metrics": [
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "complexity.cyclomatic",
       "path": "src/billing/billing.controller.ts",
       "result": {
@@ -11,17 +11,17 @@
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "complexity.cognitive",
       "path": "src/billing/billing.controller.ts",
       "result": {
         "status": "measured",
-        "value": 2
+        "value": 1
       },
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "complexity.npath",
       "path": "src/billing/billing.controller.ts",
       "result": {
@@ -31,12 +31,42 @@
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "maintainability.index",
       "path": "src/billing/billing.controller.ts",
       "result": {
         "status": "measured",
-        "value": 68
+        "value": 63
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.volume",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 118.53642239625984
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.difficulty",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 9.166666666666668
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.effort",
+      "path": "src/billing/billing.controller.ts",
+      "result": {
+        "status": "measured",
+        "value": 1086.5838719657154
       },
       "scope": "file"
     },
@@ -180,18 +210,8 @@
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "complexity.cyclomatic",
-      "path": "src/billing/billing.helper.ts",
-      "result": {
-        "status": "measured",
-        "value": 4
-      },
-      "scope": "file"
-    },
-    {
-      "formulaVersion": "legacy-1",
-      "metricId": "complexity.cognitive",
       "path": "src/billing/billing.helper.ts",
       "result": {
         "status": "measured",
@@ -200,22 +220,62 @@
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
-      "metricId": "complexity.npath",
+      "formulaVersion": "2",
+      "metricId": "complexity.cognitive",
       "path": "src/billing/billing.helper.ts",
       "result": {
         "status": "measured",
-        "value": 8
+        "value": 1
       },
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
+      "metricId": "complexity.npath",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 2
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
       "metricId": "maintainability.index",
       "path": "src/billing/billing.helper.ts",
       "result": {
         "status": "measured",
-        "value": 69
+        "value": 61
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.volume",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 183.39850002884623
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.difficulty",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 7.1923076923076925
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.effort",
+      "path": "src/billing/billing.helper.ts",
+      "result": {
+        "status": "measured",
+        "value": 1319.0584425151633
       },
       "scope": "file"
     },
@@ -359,42 +419,72 @@
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "complexity.cyclomatic",
       "path": "src/billing/billing.service.ts",
       "result": {
         "status": "measured",
-        "value": 5
+        "value": 3
       },
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "complexity.cognitive",
       "path": "src/billing/billing.service.ts",
       "result": {
         "status": "measured",
-        "value": 2
+        "value": 1
       },
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "complexity.npath",
       "path": "src/billing/billing.service.ts",
       "result": {
         "status": "measured",
-        "value": 9
+        "value": 3
       },
       "scope": "file"
     },
     {
-      "formulaVersion": "legacy-1",
+      "formulaVersion": "2",
       "metricId": "maintainability.index",
       "path": "src/billing/billing.service.ts",
       "result": {
         "status": "measured",
-        "value": 66
+        "value": 58
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.volume",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 257.4729927417613
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.difficulty",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 10.266666666666666
+      },
+      "scope": "file"
+    },
+    {
+      "formulaVersion": "2",
+      "metricId": "halstead.effort",
+      "path": "src/billing/billing.service.ts",
+      "result": {
+        "status": "measured",
+        "value": 2643.389392148749
       },
       "scope": "file"
     },
@@ -589,7 +679,7 @@
     },
     "maintainabilityScore": {
       "status": "measured",
-      "value": 68
+      "value": 61
     },
     "maxCrapScore": {
       "status": "measured",
@@ -609,7 +699,7 @@
     },
     "score": {
       "status": "measured",
-      "value": 87
+      "value": 86
     },
     "testabilityScore": {
       "status": "measured",

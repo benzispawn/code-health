@@ -1,6 +1,6 @@
 # Counting Rules For Phase 3c
 
-Status: **agreed** on 2026-12-13. Reports do not use these rules yet (slice 3c-2).
+Status: **agreed** on 2026-12-13. Reports use these rules since 0.4.0 (slice 3c-2).
 
 These rules replace the text-matching complexity metrics and the volume stand-in in the maintainability index. They are written for any language: each adapter maps its syntax onto them. The examples are TypeScript.
 

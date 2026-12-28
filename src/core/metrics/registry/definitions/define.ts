@@ -6,6 +6,7 @@ import type {
 import type { MetricDefinition, MetricPatches } from '../types';
 
 export const LEGACY_FORMULA_VERSION = 'legacy-1';
+export const FORMULA_VERSION = '2';
 
 type NumericKey = {
   [K in keyof FileMetrics]-?: FileMetrics[K] extends number ? K : never;
@@ -17,7 +18,7 @@ type Descriptor = Omit<
   MetricDefinition,
   'formulaVersion' | 'scope' | 'compute' | Defaulted
 > &
-  Partial<Pick<MetricDefinition, Defaulted>>;
+  Partial<Pick<MetricDefinition, Defaulted | 'formulaVersion'>>;
 
 /**
  * Builds a legacy-1 file metric with an explicit compute function. Unless the
@@ -32,8 +33,8 @@ export function fileMetric(
     requires: [],
     onMissing: 'unknown',
     needsSource: true,
-    ...descriptor,
     formulaVersion: LEGACY_FORMULA_VERSION,
+    ...descriptor,
     scope: 'file',
     compute,
   };

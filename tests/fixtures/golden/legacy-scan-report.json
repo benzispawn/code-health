@@ -9,12 +9,12 @@
     "architecture": "layered"
   },
   "summary": {
-    "score": 75,
-    "complexityScore": 91,
-    "maintainabilityScore": 73,
+    "score": 76,
+    "complexityScore": 100,
+    "maintainabilityScore": 66,
     "couplingScore": 100,
     "architectureScore": 47,
-    "testabilityScore": 53,
+    "testabilityScore": 54,
     "fileCount": 7,
     "functionCount": 11,
     "criticalFindingCount": 4,
@@ -22,7 +22,7 @@
     "maxDependencyDepth": 3,
     "averageLineCoverage": 65,
     "averageBranchCoverage": 38,
-    "maxCrapScore": 182.18,
+    "maxCrapScore": 71.26,
     "apiSurfaceSize": 11,
     "publicExportCount": 9,
     "controllerCount": 1,
@@ -100,10 +100,13 @@
       ],
       "changeCoupling": [],
       "metrics": {
-        "maintainabilityIndex": 66,
+        "maintainabilityIndex": 60,
         "cyclomaticComplexity": 2,
         "cognitiveComplexity": 0,
         "npathComplexity": 2,
+        "halsteadVolume": 185.46604019833754,
+        "halsteadDifficulty": 6.875,
+        "halsteadEffort": 1275.0790263635706,
         "physicalLoc": 16,
         "logicalLoc": 1,
         "commentLines": 0,
@@ -118,7 +121,7 @@
         "averageLcomHs": 0,
         "churn": 0
       },
-      "score": 100
+      "score": 95
     },
     {
       "path": "src/billing/billing.service.ts",
@@ -133,7 +136,7 @@
           "loc": 7,
           "decorators": [],
           "cyclomaticComplexity": 2,
-          "cognitiveComplexity": 2,
+          "cognitiveComplexity": 1,
           "npathComplexity": 2,
           "parameterCount": 1
         },
@@ -155,8 +158,8 @@
           "loc": 19,
           "decorators": [],
           "cyclomaticComplexity": 8,
-          "cognitiveComplexity": 22,
-          "npathComplexity": 32,
+          "cognitiveComplexity": 14,
+          "npathComplexity": 8,
           "parameterCount": 3
         }
       ],
@@ -195,10 +198,13 @@
       ],
       "changeCoupling": [],
       "metrics": {
-        "maintainabilityIndex": 53,
+        "maintainabilityIndex": 47,
         "cyclomaticComplexity": 11,
-        "cognitiveComplexity": 24,
-        "npathComplexity": 35,
+        "cognitiveComplexity": 15,
+        "npathComplexity": 11,
+        "halsteadVolume": 593.1201344036049,
+        "halsteadDifficulty": 27.500000000000004,
+        "halsteadEffort": 16310.803696099136,
         "physicalLoc": 36,
         "logicalLoc": 15,
         "commentLines": 1,
@@ -214,9 +220,9 @@
         "coverage": 45,
         "lineCoverage": 45,
         "branchCoverage": 25,
-        "crapScore": 182.18
+        "crapScore": 71.26
       },
-      "score": 13
+      "score": 25
     },
     {
       "path": "src/billing/internal/rates.ts",
@@ -230,7 +236,7 @@
           "loc": 3,
           "decorators": [],
           "cyclomaticComplexity": 2,
-          "cognitiveComplexity": 0,
+          "cognitiveComplexity": 1,
           "npathComplexity": 2,
           "parameterCount": 1
         }
@@ -239,10 +245,13 @@
       "imports": [],
       "changeCoupling": [],
       "metrics": {
-        "maintainabilityIndex": 86,
+        "maintainabilityIndex": 78,
         "cyclomaticComplexity": 2,
-        "cognitiveComplexity": 0,
+        "cognitiveComplexity": 1,
         "npathComplexity": 2,
+        "halsteadVolume": 46.60451250937503,
+        "halsteadDifficulty": 4.2,
+        "halsteadEffort": 195.73895253937513,
         "physicalLoc": 4,
         "logicalLoc": 1,
         "commentLines": 0,
@@ -310,10 +319,13 @@
       ],
       "changeCoupling": [],
       "metrics": {
-        "maintainabilityIndex": 76,
+        "maintainabilityIndex": 71,
         "cyclomaticComplexity": 1,
         "cognitiveComplexity": 0,
         "npathComplexity": 1,
+        "halsteadVolume": 31.69925001442312,
+        "halsteadDifficulty": 2.5,
+        "halsteadEffort": 79.2481250360578,
         "physicalLoc": 10,
         "logicalLoc": 1,
         "commentLines": 0,
@@ -342,7 +354,7 @@
           "loc": 3,
           "decorators": [],
           "cyclomaticComplexity": 2,
-          "cognitiveComplexity": 0,
+          "cognitiveComplexity": 1,
           "npathComplexity": 2,
           "parameterCount": 2
         }
@@ -357,10 +369,13 @@
       ],
       "changeCoupling": [],
       "metrics": {
-        "maintainabilityIndex": 82,
+        "maintainabilityIndex": 74,
         "cyclomaticComplexity": 2,
-        "cognitiveComplexity": 0,
+        "cognitiveComplexity": 1,
         "npathComplexity": 2,
+        "halsteadVolume": 62.907475208398566,
+        "halsteadDifficulty": 6.4,
+        "halsteadEffort": 402.60784133375086,
         "physicalLoc": 6,
         "logicalLoc": 1,
         "commentLines": 0,
@@ -416,10 +431,13 @@
       "imports": [],
       "changeCoupling": [],
       "metrics": {
-        "maintainabilityIndex": 80,
+        "maintainabilityIndex": 74,
         "cyclomaticComplexity": 1,
         "cognitiveComplexity": 0,
         "npathComplexity": 1,
+        "halsteadVolume": 30,
+        "halsteadDifficulty": 3.333333333333333,
+        "halsteadEffort": 99.99999999999999,
         "physicalLoc": 6,
         "logicalLoc": 1,
         "commentLines": 0,
@@ -448,7 +466,7 @@
           "loc": 7,
           "decorators": [],
           "cyclomaticComplexity": 2,
-          "cognitiveComplexity": 2,
+          "cognitiveComplexity": 1,
           "npathComplexity": 2,
           "parameterCount": 1
         },
@@ -492,10 +510,13 @@
       ],
       "changeCoupling": [],
       "metrics": {
-        "maintainabilityIndex": 66,
+        "maintainabilityIndex": 60,
         "cyclomaticComplexity": 3,
-        "cognitiveComplexity": 2,
+        "cognitiveComplexity": 1,
         "npathComplexity": 3,
+        "halsteadVolume": 158.12342722003538,
+        "halsteadDifficulty": 10,
+        "halsteadEffort": 1581.2342722003539,
         "physicalLoc": 16,
         "logicalLoc": 5,
         "commentLines": 0,
@@ -512,20 +533,20 @@
         "lineCoverage": 50,
         "crapScore": 4.13
       },
-      "score": 13
+      "score": 8
     }
   ],
   "domains": [
     {
       "name": "billing",
       "fileCount": 4,
-      "averageScore": 78,
+      "averageScore": 80,
       "architectureViolations": 2
     },
     {
       "name": "users",
       "fileCount": 3,
-      "averageScore": 71,
+      "averageScore": 69,
       "architectureViolations": 2
     }
   ],
@@ -720,15 +741,9 @@
   "recommendations": [
     {
       "file": "src/billing/billing.service.ts",
-      "type": "extract-method",
-      "priority": "Very High",
-      "reason": "price has cognitive complexity 22"
-    },
-    {
-      "file": "src/billing/billing.service.ts",
       "type": "add-tests",
       "priority": "Very High",
-      "reason": "Effective coverage is 35% for complexity 24; CRAP score is 182.18"
+      "reason": "Effective coverage is 37% for complexity 15; CRAP score is 71.26"
     },
     {
       "file": "src/billing/billing.controller.ts",

@@ -8,12 +8,25 @@ minor bumps may include breaking changes).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
 ### Added
+- Three new metrics, `halstead.volume`, `halstead.difficulty` and
+  `halstead.effort`, in `json-v1`. Legacy `json` file metrics gain the keys
+  `halsteadVolume`, `halsteadDifficulty` and `halsteadEffort`, right after
+  `npathComplexity`. Types and imports are excluded from the counts.
 - `docs/metrics.md` now has a generated metric catalog (classification,
   reference, formula version, range, missing-data behavior and limitations
   per metric). Regenerate with `npm run docs:metrics` after `npm run build`.
 
 ### Changed
+- Cyclomatic, cognitive and NPath complexity and the maintainability index
+  are now computed from the file model instead of by matching text, so words
+  in comments and strings no longer count and nested functions fold into the
+  enclosing unit. Their numbers change. NPath no longer has a cap, and the
+  maintainability index uses the real Halstead volume with file totals.
+- These four metrics and the three Halstead metrics report `formulaVersion`
+  `2` in `json-v1`; all other metrics stay `legacy-1`.
 - Internal: report-v1 file metrics now come from a validated metric registry.
   The refactor itself does not change report output.
 - Internal: the scan now derives fan-in, churn, duplication, coverage, CRAP

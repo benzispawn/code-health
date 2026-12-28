@@ -10,10 +10,11 @@ References have not been checked against the original publications.
 
 | Brief | Item | Status | What the code does | Where (under `src/`) |
 | --- | --- | --- | --- | --- |
-| 5.1 | Cyclomatic (McCabe 1976) | Approx | 1 + keyword, `&&`, `\|\|`, `?` matches in text, summed per file | `core/metrics/complexity/cyclomatic.metric.ts` |
-| 5.2 | Cognitive (Campbell) | Approx | line-based nesting count; not the published rules | `core/metrics/complexity/cognitive.metric.ts` |
-| 5.3 | NPath (Nejmeh 1988) | Approx | `2^min(decisions, 10)`, capped at 1000 | `core/metrics/complexity/npath.metric.ts` |
-| 5.6 | Maintainability Index | Approx | `(171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100/171`, `V` is a stand-in, not Halstead; coefficients cited to Coleman et al. 1994 (index originates with Oman and Hagemeister 1992) | `core/metrics/maintainability/maintainability-index.metric.ts` |
+| 5.1 | Cyclomatic (McCabe 1976) | Approx | 1 plus decision points of the file model per unit (rules in [counting-rules.md](counting-rules.md)), summed per file; formula version 2. Citation unchecked | `core/metrics/complexity/control-flow-complexity.ts` |
+| 5.2 | Cognitive (Campbell 2018) | Approx | SonarSource-style nesting rules on the file model; indirect recursion not detected; formula version 2. Citation unchecked | `core/metrics/complexity/cognitive-score.ts` |
+| 5.3 | NPath (Nejmeh 1988) | Approx | path counts on the file model, no cap; `try` is a project rule, early exits and infeasible paths ignored; formula version 2. Citation unchecked | `core/metrics/complexity/npath-count.ts` |
+| 5.5 | Halstead volume, difficulty, effort (Halstead 1977) | Approx | operators and operands of the file model (types and imports excluded), file totals; formula version 2. Citation unchecked | `core/metrics/maintainability/halstead.metric.ts` |
+| 5.6 | Maintainability Index | Approx | `(171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100/171` with real Halstead volume `V`, file cyclomatic `CC` and code lines; coefficients cited to Coleman et al. 1994 (index originates with Oman and Hagemeister 1992); formula version 2. Citations unchecked | `core/metrics/maintainability/maintainability-index.metric.ts` |
 | 5.7 | LOC, logical LOC, comment lines | Own | physical lines, AST statement count, comment lines without trailing comments | `core/adapters/typescript/` |
 | 5.7 | Duplication density | Own | repeated normalized lines across files | `core/metrics/maintainability/duplication.metric.ts` |
 | 6.1 | LCOM | Own | LCOM-HS (Henderson-Sellers 1996), not LCOM1: `(m - sum/f)/(m - 1)` | `core/metrics/design/lcom-hs.metric.ts` |
@@ -35,7 +36,7 @@ References have not been checked against the original publications.
 
 | Brief | Items |
 | --- | --- |
-| 5 | Maximum nesting depth (5.4), Halstead (5.5) |
+| 5 | Maximum nesting depth (5.4) |
 | 6 | WMC, DIT, NOC, CBO, RFC (6.1); abstractness and distance from the main sequence (6.2) |
 | 7 | Graph density, change impact, betweenness, PageRank, eigenvector centrality, graph comparison |
 | 8 | MC/DC, data-flow, boundary and partition coverage, mutation score as a product metric, test matrices and contribution, weighted coverage, flakiness, property and contract checks |
