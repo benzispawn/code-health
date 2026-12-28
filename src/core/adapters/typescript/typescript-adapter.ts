@@ -25,7 +25,14 @@ export interface TypeScriptSources extends ParsedSources {
   project: Project;
 }
 
-export const typescriptAdapter: LanguageAdapter<TypeScriptSources> = {
+/** Loads synchronously, which the scanner relies on. */
+export interface SyncLanguageAdapter<
+  Sources extends ParsedSources,
+> extends LanguageAdapter<Sources> {
+  load(input: SourceSetInput): Sources;
+}
+
+export const typescriptAdapter: SyncLanguageAdapter<TypeScriptSources> = {
   id: 'typescript.ts-morph',
   version: 'legacy-1',
   extensions: ['.ts', '.tsx'],

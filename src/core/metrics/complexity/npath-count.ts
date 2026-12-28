@@ -2,6 +2,7 @@ import type {
   ConditionalNode,
   ControlFlowNode,
   IfNode,
+  LoopNode,
 } from '../../../contracts/control-flow';
 import { childrenOf } from './control-flow-children';
 
@@ -19,10 +20,7 @@ function pathsOf(node: ControlFlowNode): number {
     case 'if':
       return ifPaths(node);
     case 'loop':
-      return withNested(
-        pathsThrough(node.body) + booleans(node.header) + 1,
-        node.header,
-      );
+      return loopPaths(node);
     case 'switch':
       return switchPaths(node);
     case 'try':
@@ -39,6 +37,11 @@ function pathsOf(node: ControlFlowNode): number {
     default:
       return nestedPaths(childrenOf(node));
   }
+}
+
+function loopPaths(node: LoopNode): number {
+  const bools = booleans(node.header) + (node.extraDecisions ?? 0);
+  return withNested(pathsThrough(node.body) + bools + 1, node.header);
 }
 
 function ifPaths(node: IfNode): number {
@@ -89,18 +92,21 @@ function nestedPaths(nodes: ControlFlowNode[]): number {
     (total, node) =>
       capped(
         total *
-          (node.kind === 'function'
-            ? pathsThrough(node.body)
-            : nestedPaths(childrenOf(node))),
+          (isUnitLike(node) ? pathsOf(node) : nestedPaths(childrenOf(node))),
       ),
     1,
   );
 }
 
+/** A function or a loop inside an expression has paths of its own. */
+function isUnitLike(node: ControlFlowNode): boolean {
+  return node.kind === 'function' || node.kind === 'loop';
+}
+
 /** `&&`, `||`, `??` and conditional expressions, outside nested functions. */
 function booleans(nodes: ControlFlowNode[]): number {
   return nodes.reduce((total, node) => {
-    if (node.kind === 'function') {
+    if (isUnitLike(node)) {
       return total;
     }
     const own = node.kind === 'logical' || node.kind === 'conditional' ? 1 : 0;

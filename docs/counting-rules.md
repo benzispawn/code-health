@@ -27,16 +27,16 @@ Nothing for `else`, `default`, `finally`, optional chaining `?.`, optional membe
 
 ## Cognitive Complexity
 
-| Construct | Adds | Plus current nesting | Raises nesting inside |
-| --- | --- | --- | --- |
-| `if`, conditional expression | 1 | yes | yes |
-| `switch` (once, not per case) | 1 | yes | yes |
-| loops, `catch` | 1 | yes | yes |
-| `else if`, `else` | 1 | no | yes |
-| each run of the same operator among `&&`, `\|\|` | 1 | no | no |
-| `break` or `continue` with a label | 1 | no | no |
-| direct recursion (once per unit) | 1 | no | no |
-| nested function or lambda | 0 | no | yes |
+| Construct                                        | Adds | Plus current nesting | Raises nesting inside |
+| ------------------------------------------------ | ---- | -------------------- | --------------------- |
+| `if`, conditional expression                     | 1    | yes                  | yes                   |
+| `switch` (once, not per case)                    | 1    | yes                  | yes                   |
+| loops, `catch`                                   | 1    | yes                  | yes                   |
+| `else if`, `else`                                | 1    | no                   | yes                   |
+| each run of the same operator among `&&`, `\|\|` | 1    | no                   | no                    |
+| `break` or `continue` with a label               | 1    | no                   | no                    |
+| direct recursion (once per unit)                 | 1    | no                   | no                    |
+| nested function or lambda                        | 0    | no                   | yes                   |
 
 Ignored: `??`, `?.`, `try`, `finally`, `case`.
 
@@ -46,16 +46,16 @@ Difference from the published rules: indirect recursion is not detected, because
 
 Statements in sequence multiply. A simple statement is 1. `bool(e)` is the number of `&&`, `||`, `??` and conditional expressions in `e`.
 
-| Construct | Value |
-| --- | --- |
-| `if` without `else` | NP(then) + bool(condition) + 1 |
-| `if` with `else` | NP(then) + NP(else) + bool(condition) |
-| `while`, `do...while`, `for...of`, `for...in` | NP(body) + bool(condition) + 1 |
-| `for` | NP(body) + bool of its three parts + 1 |
-| `switch` | bool(value) + sum of NP(case); add 1 if there is no `default` |
-| `try` | (NP(try) + NP(catch)) × NP(finally) |
-| conditional expression | the three parts' bool counts + 2 |
-| `return e` | bool(e), at least 1; if `e` is a conditional, its value above |
+| Construct                                     | Value                                                         |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| `if` without `else`                           | NP(then) + bool(condition) + 1                                |
+| `if` with `else`                              | NP(then) + NP(else) + bool(condition)                         |
+| `while`, `do...while`, `for...of`, `for...in` | NP(body) + bool(condition) + 1                                |
+| `for`                                         | NP(body) + bool of its three parts + 1                        |
+| `switch`                                      | bool(value) + sum of NP(case); add 1 if there is no `default` |
+| `try`                                         | (NP(try) + NP(catch)) × NP(finally)                           |
+| conditional expression                        | the three parts' bool counts + 2                              |
+| `return e`                                    | bool(e), at least 1; if `e` is a conditional, its value above |
 
 Limits: early exits and infeasible paths are not accounted for, which the project brief asks for and Nejmeh's measure does not do. `try` is this project's own rule. The current cap of 1,000 per unit is replaced by the largest safe integer.
 
@@ -92,11 +92,11 @@ function ship(order?: Order, rush = false) {
 }
 ```
 
-| Metric | Today | Proposed | Proposed count |
-| --- | --- | --- | --- |
-| Cyclomatic | 10 | 7 | 1 + `if`, `for`, `if`, `&&`, `??`, conditional |
-| Cognitive | 9 | 7 | `if` 1, `for` 1, nested `if` 2, `&&` 1, `else` 1, conditional 1 |
-| NPath | 256 | 16 | 2 (first `if`) × 4 (loop) × 2 (`return`) |
+| Metric     | Today | Proposed | Proposed count                                                  |
+| ---------- | ----- | -------- | --------------------------------------------------------------- |
+| Cyclomatic | 10    | 7        | 1 + `if`, `for`, `if`, `&&`, `??`, conditional                  |
+| Cognitive  | 9     | 7        | `if` 1, `for` 1, nested `if` 2, `&&` 1, `else` 1, conditional 1 |
+| NPath      | 256   | 16       | 2 (first `if`) × 4 (loop) × 2 (`return`)                        |
 
 ## Edge Cases
 
@@ -126,6 +126,60 @@ Halstead:
 - In JSX, text is an operand and `<`, `>` and `/` are operators. A comment's `{}` is part of the comment, for Halstead and for code lines.
 - With no operands, difficulty and effort are 0.
 
+## Python
+
+Status: **agreed** on 2026-12-28, for slice 3d-1. The rules above stay as they are; this section says how Python syntax maps onto them. Nothing here changes TypeScript values.
+
+Units:
+
+- A unit is a `def` or `async def` (function or method) or a `lambda`, not inside another one. Nested `def`s and lambdas fold into their unit. Class bodies are not units, so statements in a class body outside methods are not counted.
+- A unit's first line includes its decorators. Decorator expressions count in the unit, as in TypeScript.
+- Parameter defaults count in the unit.
+
+Cyclomatic (each unit starts at 1, add 1 for each):
+
+- `if` and `elif`, and a conditional expression `a if b else c`
+- `for`, `while`, `async for`
+- `except` (and `except*`)
+- `case` in a `match`, except the wildcard `case _`; a guard adds nothing by itself
+- `and`, `or`
+- each `for` and each `if` clause of a comprehension or generator expression
+
+Nothing for `else` (also after `for`, `while` or `try`), `finally`, `with`, `assert`, `try`, the walrus `:=`, `await`, or anything inside strings, comments and type annotations.
+
+Cognitive:
+
+- `if`, conditional expression, `match` (once), `for`, `while`, `except`: +1 plus nesting, and they raise nesting.
+- `elif` and `else`: +1, no nesting added, and they raise nesting.
+- A comprehension or generator expression counts as one loop (+1 plus nesting) however many clauses it has, and raises nesting; its `if` filters add nothing here.
+- Each run of the same `and` or `or`: +1. `case`, `try`, `finally`, `with`: nothing. A `for` or `while` `else` clause: nothing.
+- Direct recursion: a call to the unit's own name, or `self.name()` or `cls.name()` in a method. A nested `def` or `lambda` adds 0 and raises nesting.
+- There is no labeled `break`.
+
+NPath: a simple statement is 1. `elif` is an `else` holding an `if`. `for`, `while` and a comprehension are `NP(body) + bool(condition) + 1`. `try` is `(NP(try) + sum of NP(each except)) × NP(finally)`, and `else` after `try`, `for` or `while` is ignored. `match` follows `switch`: add 1 unless there is a wildcard `case _`. `bool(e)` counts `and`, `or` and conditional expressions.
+
+Halstead:
+
+- Operands: identifiers (including `self`, `cls`), numbers, strings (compared by value), `True`, `False`, `None`, `...`.
+- Operators: operator symbols, keywords (`def`, `class`, `if`, `return`, `lambda`, `not`, `in`, `is` and so on), `.`, `,`, `@`, and each `()`, `[]` and `{}` as one.
+- A `:` that opens a block is not counted. A `:` in a dict, a slice or a lambda is counted. Trailing commas are not counted, and a statement break (newline or `;`) is not counted.
+- A string that is the first statement of a module, class or function (a docstring) is a comment: not an operand and not a code line.
+- Not counted: type annotations of parameters, returns and variables (a bare `x: int` has no value; `x: int = 1` counts `x = 1`), `import` and `from ... import` statements, and `type X = ...` aliases. f-string text is an operand and each `{}` is one bracket operator, as `${}` in TypeScript.
+
+Code lines: blank lines, `#` comment lines and docstring lines are not code.
+
+Logical lines: each simple or compound statement counts once, also when several share a line. `elif`, `else`, `except`, `finally` and `case` clauses are part of their statement and add nothing.
+
+Classes and imports:
+
+- Methods are the `def`s directly in a class body. Instance fields are the `self.x` names assigned in any method; field usage is every `self.x` read or written in a method.
+- Decorators are listed by name, without `@` or arguments.
+- `import a.b` and `from a.b import c` resolve to a project file when one matches `a/b.py` or `a/b/__init__.py` (relative imports from the importing file's folder); otherwise the import is external.
+
+The `else` clause of `for`, `while` and `try`: decisions inside it count for cyclomatic and cognitive complexity, and NPath ignores the clause.
+
+Decided: comprehension `if` filters add nothing to cognitive complexity, a `case` guard adds nothing to cyclomatic complexity, and docstrings are comments.
+
 ## What Users Will Notice
 
 - Cyclomatic, cognitive, NPath and maintainability change in `json`, `json-v1`, SARIF and the text reports. Scores, findings and recommendations that use them change too.
@@ -137,11 +191,11 @@ Halstead:
 
 Each rule above takes the recommended option, all of which were accepted.
 
-| # | Question | Recommended | Alternative |
-| --- | --- | --- | --- |
-| 1 | Does `??` add to cyclomatic complexity? | Yes, it is a branch | No, as cognitive does |
-| 2 | Does `?.` add to cyclomatic complexity? | No, it would inflate guard-heavy code | Yes, it is also a branch |
-| 3 | Where do nested functions count? | Inside their enclosing unit | Each as its own unit |
-| 4 | Are types and imports part of Halstead volume? | No | Yes |
-| 5 | Which values does the maintainability index use? | File totals, as today, which scores large files lower | Averages per unit, closer to the original, which raises scores |
-| 6 | Report Halstead volume, difficulty and effort as metrics? | Yes, three new ids | Use volume only inside the index |
+| #   | Question                                                  | Recommended                                           | Alternative                                                    |
+| --- | --------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------- |
+| 1   | Does `??` add to cyclomatic complexity?                   | Yes, it is a branch                                   | No, as cognitive does                                          |
+| 2   | Does `?.` add to cyclomatic complexity?                   | No, it would inflate guard-heavy code                 | Yes, it is also a branch                                       |
+| 3   | Where do nested functions count?                          | Inside their enclosing unit                           | Each as its own unit                                           |
+| 4   | Are types and imports part of Halstead volume?            | No                                                    | Yes                                                            |
+| 5   | Which values does the maintainability index use?          | File totals, as today, which scores large files lower | Averages per unit, closer to the original, which raises scores |
+| 6   | Report Halstead volume, difficulty and effort as metrics? | Yes, three new ids                                    | Use volume only inside the index                               |

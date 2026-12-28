@@ -6,7 +6,7 @@
  */
 export type ControlFlowNode =
   | IfNode
-  | { kind: 'loop'; header: ControlFlowNode[]; body: ControlFlowNode[] }
+  | LoopNode
   | { kind: 'switch'; value: ControlFlowNode[]; cases: SwitchCase[] }
   | {
       kind: 'try';
@@ -40,6 +40,18 @@ export interface IfNode {
   elseIf?: IfNode;
   /** `else`. */
   otherwise?: ControlFlowNode[];
+}
+
+export interface LoopNode {
+  kind: 'loop';
+  header: ControlFlowNode[];
+  body: ControlFlowNode[];
+  /**
+   * Decisions beyond the loop itself, such as the extra `for` and the `if`
+   * clauses of a comprehension. Cyclomatic and NPath count them; cognitive
+   * does not.
+   */
+  extraDecisions?: number;
 }
 
 export interface SwitchCase {
