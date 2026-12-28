@@ -146,7 +146,7 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 
 - 3a: `FileModel`, `LanguageAdapter` and the TypeScript adapter
 - 3b: NestJS framework extension
-- 3c: complexity, Halstead and MI computed from the model
+- 3c: complexity, Halstead and MI computed from the model, by [the counting rules](counting-rules.md) (3c-1 facts and formulas, done; 3c-2 reports use them)
 - 3d: Tree-sitter adapters (adds dependencies)
 - 3e: file discovery and churn by adapter extensions
 - 3f: no numbers from partial input

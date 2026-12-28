@@ -76,11 +76,20 @@ describe('typescriptAdapter', () => {
   });
 
   it('parses a file into facts only, with no metric values', () => {
-    const { parseError, classes, ...model } = parse(
+    const { parseError, classes, units, halstead, codeLines, ...model } = parse(
       'src/billing/billing.service.ts',
     );
 
     expect(parseError).toBeFalsy();
+    // 19 non-blank lines, one of them only a comment.
+    expect(codeLines).toBe(18);
+    expect(units.map((unit) => unit.name).sort()).toEqual([
+      'constructor',
+      'double',
+      'owner',
+      'price',
+    ]);
+    expect(halstead.totalOperators).toBeGreaterThan(0);
     expect(model).toEqual({
       path: 'src/billing/billing.service.ts',
       language: 'typescript',

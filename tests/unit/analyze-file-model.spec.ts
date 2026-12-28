@@ -90,6 +90,14 @@ function controllerModel(): FileModel {
     logicalLoc: 9,
     commentLines: 5,
     publicExportCount: 2,
+    units: [],
+    halstead: {
+      distinctOperators: 0,
+      distinctOperands: 0,
+      totalOperators: 0,
+      totalOperands: 0,
+    },
+    codeLines: 0,
   };
 }
 
@@ -223,6 +231,14 @@ describe('analyzeFileModel', () => {
         logicalLoc: 0,
         commentLines: 0,
         publicExportCount: 0,
+        units: [],
+        halstead: {
+          distinctOperators: 0,
+          distinctOperands: 0,
+          totalOperators: 0,
+          totalOperands: 0,
+        },
+        codeLines: 0,
         parseError: true,
       },
       DEFAULT_CONFIG,
@@ -247,6 +263,14 @@ const emptyModel: FileModel = {
   logicalLoc: 0,
   commentLines: 0,
   publicExportCount: 0,
+  units: [],
+  halstead: {
+    distinctOperators: 0,
+    distinctOperands: 0,
+    totalOperators: 0,
+    totalOperands: 0,
+  },
+  codeLines: 0,
 };
 
 describe('analyzeFileModel decorators and cohesion', () => {

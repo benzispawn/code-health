@@ -6,11 +6,14 @@ import type {
   SourceSetInput,
 } from '../../../contracts/file-model';
 import { relativePosix } from '../../../shared/fs/path-utils';
+import { countCodeLines } from './count-code-lines';
 import { countCommentLines, countLoc, countPhysicalLoc } from './count-lines';
 import { countLogicalLoc } from './count-logical-loc';
 import { extractClasses } from './extract-classes';
 import { extractFunctions } from './extract-functions';
+import { extractHalstead } from './extract-halstead';
 import { extractImports } from './extract-imports';
+import { extractUnits } from './extract-units';
 import {
   createTsMorphProject,
   getRequiredSourceFile,
@@ -60,6 +63,9 @@ export function parseTypeScriptFile(
     logicalLoc: countLogicalLoc(sourceFile),
     commentLines: countCommentLines(source),
     publicExportCount: sourceFile.getExportedDeclarations().size,
+    units: extractUnits(sourceFile),
+    halstead: extractHalstead(sourceFile),
+    codeLines: countCodeLines(sourceFile),
     ...(hasSyntaxError(project, sourceFile) && { parseError: true }),
   };
 }

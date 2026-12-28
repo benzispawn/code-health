@@ -3,6 +3,7 @@
  * it holds no metric values and nothing specific to a parser.
  */
 import type { ImportAnalysis } from '../shared/types/project-health';
+import type { HalsteadCounts, UnitModel } from './control-flow';
 
 export interface FunctionModel {
   name: string;
@@ -41,6 +42,12 @@ export interface FileModel {
   logicalLoc: number;
   commentLines: number;
   publicExportCount: number;
+  /** Outermost function-like bodies, with their control flow. */
+  units: UnitModel[];
+  /** Operator and operand counts over the whole file. */
+  halstead: HalsteadCounts;
+  /** Lines that are neither blank nor only comment. */
+  codeLines: number;
   /** Set when the file has syntax errors. */
   parseError?: true;
 }

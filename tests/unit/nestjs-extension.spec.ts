@@ -41,6 +41,14 @@ function model(classes: ClassModel[], functions: FunctionModel[]): FileModel {
     logicalLoc: 0,
     commentLines: 0,
     publicExportCount: 0,
+    units: [],
+    halstead: {
+      distinctOperators: 0,
+      distinctOperands: 0,
+      totalOperators: 0,
+      totalOperands: 0,
+    },
+    codeLines: 0,
   };
 }
 
