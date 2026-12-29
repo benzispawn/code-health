@@ -155,7 +155,11 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 - [x] TypeScript adapter wrapping ts-morph
 - [x] NestJS framework extension (decorators, controllers, endpoints)
 - [x] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
-- [ ] Tree-sitter adapters: Python, Go, Rust, Java (in that order)
+- [ ] Tree-sitter adapters, in that order:
+  - [x] Python (3d-1)
+  - [ ] Go (3d-2)
+  - [ ] Rust (3d-3)
+  - [ ] Java (3d-4)
 - [ ] file discovery and churn driven by registered adapter extensions
 - [ ] summary values, findings and legacy `json` numbers no longer computed from broken or domain-limited input, including healthy files that relate to a broken file (deferred from Phase 1; legacy `json` changes need their own decision)
 
@@ -166,6 +170,17 @@ Deferred from 3a:
 - `load` and `parse` are synchronous and differ from the `parse(file)` draft below. `web-tree-sitter` loads grammars asynchronously, so this has to be settled before 3d.
 - The model assumes methods sit inside their class and each import resolves to one file, which does not fit Go or Rust (settle in 3d).
 - Unused-export analysis still reads the ts-morph `Project` directly.
+
+Decided for 3d (2026-12-28): adapters load asynchronously and parse synchronously (`load` returns a Promise, `parse(path)` stays synchronous); grammars come from `@vscode/tree-sitter-wasm` (one package with Python, Go, Rust and Java as `.wasm`, no install scripts, about 22 MB unpacked; the per-language packages run `node-gyp-build` on install, which can fail where there is no prebuilt binary, such as Alpine), loaded only for languages found in the scan, with `web-tree-sitter`; `load` may return a value or a Promise, so `scanProject` stays synchronous for TypeScript until 3e makes discovery adapter-driven; controller and endpoint counts stay 0 for non-listed languages until 3f; 3d-1 is the foundation plus Python, and Go, Rust and Java follow as 3d-2 to 3d-4. Adapter discovery of files in the scanner is 3e, so 3d adapters are reachable through the adapter contract and tests, not yet the CLI.
+
+Delivered in 3d-1: the grammar loader (`src/core/adapters/tree-sitter/`) and the Python adapter (`src/core/adapters/python/`): file facts, units and control flow, Halstead and code lines, following the Python section of `docs/counting-rules.md`. Contract changes: `LanguageAdapter.load` may return a Promise, and the `loop` node has `extraDecisions` (comprehension clauses; NPath now also counts loops inside expressions). TypeScript values do not change. Known limits of 3d-1:
+
+- Imports inside `if` or `try` blocks are not seen; only module-level imports are.
+- A loop or function inside a `try` `else` clause still multiplies NPath, although the rules say `else` is ignored.
+- The adapter is not reachable from the CLI until 3e; `scanProject` does not call it.
+- Controller and endpoint counts are 0 for Python until 3f.
+- A single `and` or `or` chain of more than about 1,000 terms inside a function overflows the stack in the control-flow mapper; line counts, Halstead and code lines are iterative and handle 20,000 terms.
+- Go, Rust and Java are not started.
 
 Deferred from 3b:
 

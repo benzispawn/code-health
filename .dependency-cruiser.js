@@ -36,7 +36,9 @@ module.exports = {
       comment:
         'Analysis, metrics, framework extensions and contracts read the file model; only language adapters may know the parser.',
       from: { path: '^src/(core/analysis|core/frameworks|core/metrics|contracts)/' },
-      to: { path: 'node_modules/(ts-morph|@ts-morph)/|^src/core/adapters/' }
+      to: {
+        path: 'node_modules/(ts-morph|@ts-morph|web-tree-sitter|@vscode/tree-sitter-wasm)/|^src/core/adapters/'
+      }
     },
     {
       name: 'only-entrypoint-imports-index',

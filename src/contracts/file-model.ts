@@ -70,5 +70,5 @@ export interface LanguageAdapter<
   version: string;
   extensions: readonly string[];
   /** Loads the files together, so that imports can be resolved across them. */
-  load(input: SourceSetInput): Sources;
+  load(input: SourceSetInput): Sources | Promise<Sources>;
 }

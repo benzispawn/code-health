@@ -31,8 +31,9 @@ export function npathOf(unit: UnitModel): number {
 
 function decisionsAt(node: ControlFlowNode): number {
   switch (node.kind) {
-    case 'if':
     case 'loop':
+      return 1 + (node.extraDecisions ?? 0);
+    case 'if':
     case 'conditional':
     case 'logical':
     case 'logical-assignment':

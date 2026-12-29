@@ -401,3 +401,42 @@ describe('complexity properties', () => {
     );
   });
 });
+
+describe('loop extraDecisions', () => {
+  // A comprehension with two extra clauses: loop(1) + 2 extra for cyclomatic,
+  // loop only for cognitive, and body 1 + bool 2 + 1 = 4 paths for NPath.
+  const unit = {
+    name: 'f',
+    lineStart: 1,
+    lineEnd: 1,
+    body: [{ kind: 'loop', header: [], body: [], extraDecisions: 2 }],
+  } as unknown as Parameters<typeof cyclomaticOf>[0];
+
+  it('counts in cyclomatic, not in cognitive, and as booleans in NPath', () => {
+    expect({
+      cyclomatic: cyclomaticOf(unit),
+      cognitive: cognitiveOf(unit),
+      npath: npathOf(unit),
+    }).toEqual({ cyclomatic: 4, cognitive: 1, npath: 4 });
+  });
+});
+
+describe('loop inside a return value', () => {
+  // Loop paths: body 1 + bool 1 (extraDecisions) + 1 = 3; the return
+  // multiplies it in (1 * 3).
+  it('multiplies into NPath', () => {
+    const unit = {
+      name: 'f',
+      lineStart: 1,
+      lineEnd: 1,
+      body: [
+        {
+          kind: 'return',
+          value: [{ kind: 'loop', header: [], body: [], extraDecisions: 1 }],
+        },
+      ],
+    } as unknown as Parameters<typeof npathOf>[0];
+
+    expect(npathOf(unit)).toBe(3);
+  });
+});
