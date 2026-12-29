@@ -180,6 +180,58 @@ The `else` clause of `for`, `while` and `try`: decisions inside it count for cyc
 
 Decided: comprehension `if` filters add nothing to cognitive complexity, a `case` guard adds nothing to cyclomatic complexity, and docstrings are comments.
 
+## Go
+
+Status: **agreed** on 2026-12-29, for slice 3d-2. The rules above stay as they are; this section says how Go syntax maps onto them. Nothing here changes TypeScript or Python values.
+
+Units:
+
+- A unit is a `func` declaration (function or method) or a function literal, not inside another one. Function literals inside a unit fold into it. Type declarations and package-level `var` initialisers are not units, except that a function literal in one is a unit.
+- A unit starts at `func`; the doc comment above it is a comment, not part of the unit.
+- Parameter and result lists count in the unit only through their names (see Halstead).
+
+Cyclomatic (each unit starts at 1, add 1 for each):
+
+- `if` (an `else if` is an `if`)
+- `for` in any form: three-clause, condition only, infinite, and `range`
+- `case` in an expression `switch`, a type `switch` or a `select`, except `default`
+- `&&`, `||`
+
+Nothing for `else`, `default`, `defer`, `go`, `return`, a `switch` with no cases, `if err != nil` beyond its `if` and any `&&` or `||` in it, or anything inside strings, comments and type expressions.
+
+Cognitive:
+
+- `if`, `for`, and `switch`, type `switch` or `select` (once each): +1 plus nesting, and they raise nesting.
+- `else if` and `else`: +1, no nesting added, and they raise nesting.
+- Each run of the same `&&` or `||`: +1.
+- `goto`, and `break` or `continue` with a label: +1.
+- `case`, `default`, `defer`, `go`: nothing.
+- A function literal adds 0 and raises nesting.
+- Direct recursion: a call to the unit's own name, or `recv.name()` in a method where `recv` is the receiver.
+
+NPath: a simple statement is 1. `for` and `range` are `NP(body) + bool(condition) + 1`. `switch`, type `switch` and `select` follow `switch`: the sum of the `NP` of the cases plus `bool(tag)`, and 1 more unless there is a `default`. `bool(e)` counts `&&` and `||`. `defer` and `go` are simple statements.
+
+Halstead:
+
+- Operands: identifiers (including the blank `_`), numbers, strings and runes (compared by value), `nil`, `true`, `false`, `iota`.
+- Operators: operator symbols, keywords (`func`, `if`, `for`, `range`, `return`, `go`, `defer`, `select`, `switch` and so on), `.`, `,`, `:=`, `<-`, `...`, and each `()`, `[]` and `{}` as one.
+- Not counted: the automatic semicolons, the `package` clause, `import` declarations, `type` declarations, and the type expressions of parameters, results, `var` and composite literals. A type conversion `T(x)` counts as a call. The `struct` and `chan` keywords belong to type expressions, so they are not counted either, wherever the type expression appears (for example in `make(chan int)`).
+- Comments are comments, doc comments included. A raw string that spans lines is one operand and its lines are code.
+
+Code lines: blank lines and comment lines (`//`, `/* */`) are not code.
+
+Logical lines: each statement counts once, also when several share a line. `else`, `case` and `default` clauses add nothing.
+
+Classes and imports:
+
+- Go has no classes. A named type declared in the file (`type T struct`, or any `type T ...`) is the class. Its methods are the `func`s in the same file whose receiver is `T` or `*T`; a method whose type is declared in another file is a method of no class in this file. Fields are the struct's named fields, and field usage is every `recv.x` in a method of the type. Embedded types are fields.
+- Decorators: none. Exported means the name starts with a capital letter; the export count covers top-level functions, types, constants and variables, not methods.
+- An import path resolves through the nearest `go.mod` module path to a package folder in the project; the import then points at every non-test `.go` file in that folder. Anything else (standard library, other modules) is external.
+
+Decided: methods are grouped per file; an import points at every non-test `.go` file of the package folder; `_test.go` files are measured like any file (discovery in 3e may exclude them).
+
+Known limits, accepted on 2026-12-29: a generic call with explicit type arguments, `F[int](x)`, is read by the grammar as a type conversion, so `F` is not an operand; in a type switch, `case nil` is read as a type and `nil` is not counted.
+
 ## What Users Will Notice
 
 - Cyclomatic, cognitive, NPath and maintainability change in `json`, `json-v1`, SARIF and the text reports. Scores, findings and recommendations that use them change too.

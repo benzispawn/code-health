@@ -157,7 +157,7 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 - [x] cyclomatic, cognitive, NPath, Halstead, MI computed from the model
 - [ ] Tree-sitter adapters, in that order:
   - [x] Python (3d-1)
-  - [ ] Go (3d-2)
+  - [x] Go (3d-2)
   - [ ] Rust (3d-3)
   - [ ] Java (3d-4)
 - [ ] file discovery and churn driven by registered adapter extensions
@@ -180,7 +180,13 @@ Delivered in 3d-1: the grammar loader (`src/core/adapters/tree-sitter/`) and the
 - The adapter is not reachable from the CLI until 3e; `scanProject` does not call it.
 - Controller and endpoint counts are 0 for Python until 3f.
 - A single `and` or `or` chain of more than about 1,000 terms inside a function overflows the stack in the control-flow mapper; line counts, Halstead and code lines are iterative and handle 20,000 terms.
-- Go, Rust and Java are not started.
+- Rust and Java are not started.
+
+Delivered in 3d-2: the Go adapter (`src/core/adapters/go/`), following the Go section of `docs/counting-rules.md`; same loading and reach as Python (adapter contract and tests, not the CLI until 3e). TypeScript and Python values do not change. Known limits of 3d-2:
+
+- The adapter's mapper follows `else if` and `&&`/`||` chains with loops and handles 20,000 terms, but the complexity calculators in `src/core/metrics/complexity` recurse over the model, so a chain of roughly 5,000 terms or more overflows the stack when its metrics are computed (the same limit applies to any language).
+- A call to a generic function with explicit type arguments, `F[int](x)`, is parsed as a type conversion, so the name `F` is not counted as an operand. In a type switch, `nil` in a `case` is read as a type and not counted.
+- Exported methods are not counted in `publicExportCount`; only functions, types, constants and variables are. These three Go points are accepted limits (2026-12-29), written into the Go counting rules.
 
 Deferred from 3b:
 
