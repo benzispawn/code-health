@@ -7,7 +7,13 @@
 export type ControlFlowNode =
   | IfNode
   | LoopNode
-  | { kind: 'switch'; value: ControlFlowNode[]; cases: SwitchCase[] }
+  | {
+      kind: 'switch';
+      value: ControlFlowNode[];
+      cases: SwitchCase[];
+      /** The cases cover every value, as a Rust `match`; NPath adds no path. */
+      exhaustive?: boolean;
+    }
   | {
       kind: 'try';
       block: ControlFlowNode[];

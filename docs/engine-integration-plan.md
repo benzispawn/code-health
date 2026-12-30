@@ -158,7 +158,7 @@ Delivered in slices; 3a and 3b leave report values unchanged, 3c onwards changes
 - [ ] Tree-sitter adapters, in that order:
   - [x] Python (3d-1)
   - [x] Go (3d-2)
-  - [ ] Rust (3d-3)
+  - [x] Rust (3d-3)
   - [ ] Java (3d-4)
 - [ ] file discovery and churn driven by registered adapter extensions
 - [ ] summary values, findings and legacy `json` numbers no longer computed from broken or domain-limited input, including healthy files that relate to a broken file (deferred from Phase 1; legacy `json` changes need their own decision)
@@ -187,6 +187,15 @@ Delivered in 3d-2: the Go adapter (`src/core/adapters/go/`), following the Go se
 - The adapter's mapper follows `else if` and `&&`/`||` chains with loops and handles 20,000 terms, but the complexity calculators in `src/core/metrics/complexity` recurse over the model, so a chain of roughly 5,000 terms or more overflows the stack when its metrics are computed (the same limit applies to any language).
 - A call to a generic function with explicit type arguments, `F[int](x)`, is parsed as a type conversion, so the name `F` is not counted as an operand. In a type switch, `nil` in a `case` is read as a type and not counted.
 - Exported methods are not counted in `publicExportCount`; only functions, types, constants and variables are. These three Go points are accepted limits (2026-12-29), written into the Go counting rules.
+
+Delivered in 3d-3: the Rust adapter (`src/core/adapters/rust/`), following the Rust section of `docs/counting-rules.md`; same loading and reach as Python and Go (adapter contract and tests, not the CLI until 3e). Contract change: a `switch` node has an optional `exhaustive` flag; when set, NPath adds no path for "no case matched". Only Rust sets it (for `match`), so TypeScript, Python and Go values do not change. Known limits of 3d-3:
+
+- Only top-level items are scanned for classes, imports, `mod foo;` edges and public exports; items inside an inline `mod { ... }` block are not (their functions are still units and their tokens still count).
+- A 2018-style path such as `use foo::Bar` that names a sibling `mod foo;` is read as an external crate, not resolved; only `crate::`, `self::` and `super::` paths resolve. `#[path = "..."]` is ignored.
+- The body of a macro invocation (`println!(...)`) is an unparsed token tree: branches inside it add nothing to cyclomatic, cognitive or NPath. A `macro_rules!` definition is not a unit; its tokens count for Halstead as written.
+- A `trait` declaration is skipped for Halstead as a whole, so the tokens of a default-bodied trait method are not counted, although the method is a unit for complexity.
+- The mapper follows `else if` and `&&`/`||` chains with loops, but the complexity calculators recurse over the model: NPath overflows the stack at about 3,000 terms in one `&&` chain, and cyclomatic and cognitive at higher counts (any language).
+- Decorators of an item are read only from attributes directly above it; exported methods are not counted in `publicExportCount`.
 
 Deferred from 3b:
 

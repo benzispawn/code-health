@@ -232,6 +232,57 @@ Decided: methods are grouped per file; an import points at every non-test `.go` 
 
 Known limits, accepted on 2026-12-29: a generic call with explicit type arguments, `F[int](x)`, is read by the grammar as a type conversion, so `F` is not an operand; in a type switch, `case nil` is read as a type and `nil` is not counted.
 
+## Rust
+
+Status: **agreed** on 2026-12-29, for slice 3d-3. The rules above stay as they are; this section says how Rust syntax maps onto them. Nothing here changes TypeScript, Python or Go values.
+
+Units:
+
+- A unit is a `fn` with a body (free function, method in an `impl` block, or a trait method with a default body; `async`, `const` and `unsafe` included) or a closure, not inside another one. Nested `fn` items and closures fold into their unit. Trait methods without a body are not units.
+- A unit starts at `fn` (or its first qualifier such as `pub` or `async`). Attributes and doc comments above it are not part of the unit.
+- Code inside a macro invocation (`println!(...)`, `vec![...]`, `assert!(...)`) is a token tree that the grammar does not parse, so its branches are not counted for cyclomatic, cognitive or NPath. Halstead still counts its tokens.
+
+Cyclomatic (each unit starts at 1, add 1 for each):
+
+- `if`, `if let` (an `else if` is an `if`), and `let ... else`
+- `while`, `while let`, `for`, `loop`
+- each arm of a `match`, except an arm whose pattern is the wildcard `_`; a guard (`if cond`) adds nothing by itself
+- `&&`, `||`
+
+Nothing for `else`, `?`, `return`, `break`, `continue`, `.await`, `unsafe`, `async` blocks, or anything inside strings, comments, attributes and type expressions.
+
+Cognitive:
+
+- `if`, `if let`, `let ... else`, `match` (once), `for`, `while`, `while let`, `loop`: +1 plus nesting, and they raise nesting.
+- `else if` and `else`: +1, no nesting added, and they raise nesting.
+- Each run of the same `&&` or `||`: +1.
+- `break` or `continue` with a label: +1. `?`, arms, guards, `return`, `.await`: nothing.
+- A closure adds 0 and raises nesting.
+- Direct recursion: a call to the unit's own name, `self.name()`, or `Self::name()` in a method.
+
+NPath: a simple statement is 1. `for`, `while`, `while let` and `loop` are `NP(body) + bool(condition) + 1`. `match` is the sum of the `NP` of its arms plus `bool(scrutinee)`; because a `match` must be exhaustive, there is no extra path for "no arm matched". `bool(e)` counts `&&` and `||`. `let ... else` is an `if` with an `else`.
+
+Halstead:
+
+- Operands: identifiers (including `self`, `Self`, `crate`), numbers, strings, raw strings and chars (compared by value), `true`, `false`.
+- Operators: operator symbols, keywords (`fn`, `let`, `if`, `match`, `loop`, `return`, `mut`, `ref`, `move`, `async`, `await`, `unsafe`, `as` and so on), `.`, `::`, `,`, `->`, `=>`, `&`, `?`, the macro `!`, and each `()`, `[]` and `{}` as one pair.
+- Not counted: the automatic statement `;`, `use` and `mod` declarations, attributes (`#[...]`, `#![...]`), lifetimes, generic parameter lists, `where` clauses, `struct`, `enum`, `trait`, `union` and `type` declarations, and the type expressions of parameters, returns, `let` bindings, casts and turbofish (`::<T>`). An `impl` block counts through the functions it holds, not through its header. A type name in expression position is an operand, as `Foo` in `Foo { a: 1 }` and `Foo::new()`; only names in type positions are skipped. The `:` of a type annotation (`a: T`, `let x: T`) and the `::` of a turbofish belong to the type expression and are not counted; a `:` in a struct literal field (`Foo { a: 1 }`) is counted. The braces of an `impl` body are not counted.
+- A macro invocation counts its name as an operand, its `!` as an operator, and every token inside as written.
+- Doc comments (`///`, `//!`, `/** */`) are comments.
+
+Code lines: blank lines and comment lines (`//`, `///`, `//!`, `/* */`) are not code.
+
+Logical lines: each statement counts once, also when several share a line. A `use`, `mod`, `struct`, `enum`, `trait`, `impl`, `const`, `static` and `fn` item counts once. `else`, match arms and struct fields add nothing.
+
+Classes and imports:
+
+- A `struct`, `enum`, `union` or `trait` declared in the file is the class. Its methods are the `fn`s in `impl T` and `impl Trait for T` blocks of the same file (generics stripped: `impl<A> T<A>` is `T`), and the default-bodied methods of a trait. A method whose type is declared in another file belongs to no class in this file. Fields are the named fields of a struct (a tuple struct's fields are `0`, `1`, ...); enum variants are not fields. Field usage is every `self.x` in a method.
+- Decorators are the attribute names on the type, without arguments (`derive`, `serde`, ...).
+- Exported means a top-level item marked plain `pub`: `fn`, `struct`, `enum`, `trait`, `const`, `static`, `type`, `mod`. `pub(crate)` and other restricted forms are not exported. Methods are not counted.
+- Imports are limited to the current crate, found through the nearest `Cargo.toml`. A `use crate::a::b::C` resolves to the longest prefix that is a file: `a/b/C.rs`, `a/b/C/mod.rs`, `a/b.rs`, `a/b/mod.rs`, `a.rs` or `a/mod.rs`, under the crate's `src` folder. `self::` and `super::` resolve from the importing file's module. A `mod foo;` declaration is an import of `foo.rs` or `foo/mod.rs` beside it. `std`, `core`, `alloc`, other crates and anything that does not resolve are external.
+
+Decided: `?` adds nothing to cyclomatic complexity; a `match` has no extra "no arm matched" path in NPath; `mod foo;` is an import edge; inline `#[cfg(test)]` modules are measured with the file. Also decided: a guarded wildcard arm (`_ if cond`) counts +1, because the guard makes it a real branch; trait default-method bodies add no Halstead tokens; struct patterns (`Foo { a }`) do not count the type name.
+
 ## What Users Will Notice
 
 - Cyclomatic, cognitive, NPath and maintainability change in `json`, `json-v1`, SARIF and the text reports. Scores, findings and recommendations that use them change too.
