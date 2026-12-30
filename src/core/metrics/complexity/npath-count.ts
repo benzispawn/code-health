@@ -64,7 +64,8 @@ function switchPaths(
     (total, item) => total + pathsThrough(item.body),
     0,
   );
-  const fallThrough = node.cases.some((item) => item.isDefault) ? 0 : 1;
+  const covered = node.exhaustive || node.cases.some((item) => item.isDefault);
+  const fallThrough = covered ? 0 : 1;
   return withNested(booleans(node.value) + casePaths + fallThrough, [
     ...node.value,
     ...node.cases.flatMap((item) => item.test),
